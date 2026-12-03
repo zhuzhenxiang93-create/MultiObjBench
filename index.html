@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="An instance-level benchmark for counting and binding objects in text-to-video generation.">
+  <title>MultiObjBench · Instance-Level Multi-Object Benchmark</title>
+  <link rel="icon" href="assets/mark.png" type="image/png">
+  <link rel="stylesheet" href="assets/template/bulma.min.css">
+  <link rel="stylesheet" href="assets/template/index.css">
+  <link rel="stylesheet" href="style.css?v=929cef47">
+  <script src="app.js?v=5e06dd34" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main">
+    <section class="hero publication-header" id="top" aria-labelledby="title">
+      <div class="hero-body">
+        <div class="wrap has-text-centered">
+          <h1 class="title is-1 publication-title" id="title">MultiObjBench: <span>Instance-Level</span> Multi-Object Benchmark for <span>Text-to-Video</span> Generation</h1>
+          <div class="publication-links" aria-label="Project resources">
+            <span class="link-block"><a class="button is-normal is-rounded is-dark" href="documents/paper.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a></span>
+            <span class="link-block"><a class="button is-normal is-rounded is-dark resource-pending" data-resource="github" aria-disabled="true">GitHub Code · Coming soon</a></span>
+            <span class="link-block"><a class="button is-normal is-rounded is-dark resource-pending" data-resource="dataset" aria-disabled="true">Hugging Face Dataset · Coming soon</a></span>
+            <span class="link-block"><a class="button is-normal is-rounded is-dark" href="data/leaderboard.json" download>Scores <span aria-hidden="true">↓</span></a></span>
+          </div>
+          <nav class="section-links" aria-label="Page sections">
+            <a href="#prompt-suite">Prompt suite</a>
+            <a href="#leaderboard">Leaderboard</a>
+            <a href="#model-profiles">Interactive radar</a>
+            <a href="#examples">Video examples</a>
+            <a href="#scored-examples">Scored examples</a>
+            <a href="#method">Evaluation method</a>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero teaser" aria-label="Why instance-level evaluation matters">
+      <div class="hero-body">
+        <div class="wrap">
+          <div class="research-grid">
+            <figure class="project-panel research-figure">
+              <a class="research-media" href="assets/figures/distinct-instances.webp?v=a5613993" target="_blank" rel="noopener" aria-label="Open the full-size snowmobile counting example">
+                <img src="assets/figures/distinct-instances.webp?v=a5613993" alt="Three annotated video frames and a timeline showing four distinct snowmobile tracks." width="1288" height="384" fetchpriority="high">
+              </a>
+              <figcaption><strong>Count across the whole clip.</strong> Each frame shown contains three snowmobiles, but four distinct ones appear over time.</figcaption>
+            </figure>
+            <figure class="project-panel research-figure">
+              <a class="research-media" href="assets/figures/instance-binding.webp?v=00589e0d" target="_blank" rel="noopener" aria-label="Open the full-size horse binding example">
+                <img src="assets/figures/instance-binding.webp?v=00589e0d" alt="Annotated frames distinguish a white horse from a black horse, with attribute and action judgments for each track." width="1288" height="384">
+              </a>
+              <figcaption><strong>Check attributes and actions on the same object.</strong> Only the black horse grazes, leaving the requested white grazing horse unfulfilled.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section project-band publication-abstract" id="abstract" aria-labelledby="abstract-title">
+      <div class="wrap">
+        <header class="section-header">
+          <h2 id="abstract-title">Abstract</h2>
+        </header>
+        <div class="content section-copy">
+          <p>Text-to-video (T2V) models generate clips with high visual quality, but when a prompt asks for several objects, they often fail to produce the requested number of distinct instances or to give each instance its own attributes and actions. Existing T2V counting and compositional benchmarks judge these requirements on the whole video or frame by frame, and they rarely request more than ten objects. We present MultiObjBench, a benchmark that evaluates multi-object generation at the level of instances. MultiObjBench contains 650 prompts that cover every total from 1 to 20 objects and span 621 object categories in 24 types of real-world settings.</p>
+          <p>Its evaluation works at three levels: i) category presence checks whether every requested category appears, ii) instance counting checks whether each category has the requested number of distinct instances over the clip, and iii) instance fulfillment checks whether each requested instance carries its own attributes and actions. It tracks each requested category, verifies each track with a multimodal large language model, and matches requested instances to tracks one to one.</p>
+          <p>We evaluate 11 open-weight and commercial T2V generators. We find that they usually generate the requested categories but often miss the requested counts, and count accuracy falls by 22.5 to 44.0 points from 1–5 to 16–20 requested objects. Instance fulfillment is also limited: joint fulfillment, which requires one object to carry both its requested attribute and its requested action, is lower than attribute or action fulfillment in every model. We will release the prompts with their per-instance annotations and the evaluation code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section" id="prompt-suite" aria-labelledby="prompt-suite-title">
+      <div class="wrap">
+        <header class="section-header">
+          <h2 id="prompt-suite-title">Prompt Suite</h2>
+        </header>
+        <div class="research-grid prompt-figures">
+          <figure class="project-panel research-figure">
+            <a class="research-media" href="assets/figures/prompt-coverage.webp?v=d4033e42" target="_blank" rel="noopener" aria-label="Open the full-size prompt coverage figure">
+              <img src="assets/figures/prompt-coverage.webp?v=d4033e42" alt="Bar chart of prompt counts and heatmap of category counts for requested totals from 1 to 20 objects." width="1106" height="868" loading="lazy">
+            </a>
+            <figcaption><strong>Prompt coverage.</strong> The 650 prompts span every total from 1 to 20 objects. Of these, 320 request more than ten. The heatmap shows how many distinct categories the prompts request at each total.</figcaption>
+          </figure>
+          <figure class="project-panel research-figure">
+            <a class="research-media" href="assets/figures/prompt-word-cloud.png" target="_blank" rel="noopener" aria-label="Open the full-size prompt word cloud">
+              <img src="assets/figures/prompt-word-cloud.png" alt="Word cloud of the 135 most frequent terms in the prompts, with more frequent terms shown in larger type." width="2126" height="1595" loading="lazy">
+            </a>
+            <figcaption><strong>Prompt vocabulary.</strong> The word cloud shows the 135 most frequent terms across all 650 prompts after excluding common function words and number words. Larger words occur more often.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section" id="leaderboard" aria-labelledby="leaderboard-title">
+      <div class="wrap">
+        <header class="section-header">
+          <h2 id="leaderboard-title">Leaderboard</h2>
+          <p>Each score is a percentage averaged over common prompts, with one equally weighted video per prompt and model. Higher is better.</p>
+        </header>
+        <div class="score-panel project-panel">
+          <div class="panel-toolbar leaderboard-controls">
+            <div class="metric-views" id="metric-views" role="group" aria-label="Metric views">
+              <button class="metric-view" type="button" data-view="all" aria-pressed="true" aria-controls="score-table">All metrics</button>
+              <button class="metric-view" type="button" data-view="counting" aria-pressed="false" aria-controls="score-table">Presence &amp; counting</button>
+              <button class="metric-view" type="button" data-view="fulfillment" aria-pressed="false" aria-controls="score-table">Fulfillment</button>
+            </div>
+            <button class="button text-button" id="reset-sort" type="button" disabled>Restore paper order</button>
+          </div>
+          <p class="mobile-hint">Tap a metric to sort. Scroll sideways for wider views.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="leaderboard-title">
+            <table id="score-table" data-view="all">
+              <caption class="sr-only">MultiObjBench main results.</caption>
+              <colgroup><col class="model-col"></colgroup>
+              <colgroup data-metric-section="counting"><col></colgroup>
+              <colgroup data-metric-section="counting" span="3"></colgroup>
+              <colgroup data-metric-section="fulfillment" span="3"></colgroup>
+              <thead>
+                <tr class="metric-groups">
+                  <th scope="col" rowspan="2" class="model-heading">Model</th>
+                  <th scope="colgroup" colspan="1" data-metric-section="counting">Presence</th>
+                  <th scope="colgroup" colspan="3" data-metric-section="counting">Counting</th>
+                  <th scope="colgroup" colspan="3" data-metric-section="fulfillment">Fulfillment</th>
+                </tr>
+                <tr id="score-columns"></tr>
+              </thead>
+              <tbody id="score-rows"></tbody>
+            </table>
+          </div>
+          <div class="table-key"><span><i class="best-sample" aria-hidden="true"></i> Column best</span><span><i class="open-sample" aria-hidden="true"></i> Open-weight best</span></div>
+        </div>
+        <p class="load-status" id="scores-status" role="status"></p>
+        <details class="metric-notes" id="metric-definitions">
+          <summary>Metric guide</summary>
+          <div class="metric-guide-columns">
+            <section aria-labelledby="guide-counting-title">
+              <h3 id="guide-counting-title">Presence &amp; counting</h3>
+              <dl id="counting-definitions"></dl>
+            </section>
+            <section aria-labelledby="guide-fulfillment-title">
+              <h3 id="guide-fulfillment-title">Fulfillment</h3>
+              <dl id="fulfillment-definitions"></dl>
+            </section>
+          </div>
+        </details>
+        <section class="result-analysis" id="model-profiles" aria-labelledby="model-profiles-title">
+          <header class="section-header">
+            <h3 id="model-profiles-title">Model profiles</h3>
+          </header>
+          <div class="project-panel" id="profile-comparison" hidden></div>
+        </section>
+        <section class="result-analysis" id="result-trends" aria-labelledby="result-trends-title">
+          <header class="section-header">
+            <h3 id="result-trends-title">Performance by object count</h3>
+          </header>
+          <img class="trend-legend" src="assets/figures/trend-legend.webp" alt="Shared legend for CogVideoX, HunyuanVideo, Wan2.2, SANA-Video, LTX-2.5, MiniMax-H3, LongLive, Cosmos, LingBot, Seedance 2.5 and Veo 3.1 Fast." width="1170" height="260" loading="lazy">
+          <div class="research-grid">
+            <figure class="project-panel research-figure">
+              <a class="research-media" href="assets/figures/count-accuracy-by-band.webp?v=bfa12c6d" target="_blank" rel="noopener" aria-label="Open the full-size count accuracy chart">
+                <img src="assets/figures/count-accuracy-by-band.webp?v=bfa12c6d" alt="Video count accuracy curves for eleven models across four requested-object bands." width="1127" height="847" loading="lazy">
+              </a>
+              <figcaption><strong>Video count accuracy.</strong> Across 650 shared prompts, all eleven models score lower at 16–20 objects than at 1–5.</figcaption>
+            </figure>
+            <figure class="project-panel research-figure">
+              <a class="research-media" href="assets/figures/joint-fulfillment-by-band.webp?v=a81a29d3" target="_blank" rel="noopener" aria-label="Open the full-size joint fulfillment chart">
+                <img src="assets/figures/joint-fulfillment-by-band.webp?v=a81a29d3" alt="Joint fulfillment curves for eleven models across four requested-object bands." width="1127" height="847" loading="lazy">
+              </a>
+              <figcaption><strong>Joint fulfillment.</strong> On 483 shared prompts that request both attributes and actions, a match must satisfy both on the same track.</figcaption>
+            </figure>
+          </div>
+          <p class="chart-note">Error bars show pointwise 95% prompt-bootstrap intervals. <a href="documents/paper.pdf#page=6" target="_blank" rel="noopener">View results in the paper</a></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="project-section project-band video-section" id="examples" aria-labelledby="examples-title">
+      <div class="wrap">
+        <header class="section-header">
+          <h2 id="examples-title">Video examples</h2>
+        </header>
+        <div class="comparison project-panel">
+          <div class="panel-toolbar count-picker">
+            <div id="example-picker" class="example-picker" role="group" aria-label="Requested object count"></div>
+            <button class="button fullscreen-button" id="fullscreen-video" type="button" aria-controls="comparison-video" hidden>Fullscreen <span aria-hidden="true">⤢</span></button>
+          </div>
+          <article class="example" aria-label="Generator comparison">
+            <blockquote id="scene-prompt" class="scored-prompt"></blockquote>
+            <div class="player">
+              <video id="comparison-video" controls playsinline preload="none" width="4096" height="970" aria-label="Eleven model video comparison"></video>
+            </div>
+            <p class="load-status video-status" id="video-status" role="status"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section" id="scored-examples" aria-labelledby="scored-title">
+      <div class="wrap">
+        <header class="section-header">
+          <h2 id="scored-title">Scored video examples</h2>
+        </header>
+        <div id="scored-case" tabindex="0" role="region" aria-label="Scored video carousel">
+          <div id="scored-intro"></div>
+          <div class="scored-stage">
+            <div id="scored-pair" class="scored-pair"></div>
+            <button id="scored-previous" class="scored-arrow" type="button" aria-label="Previous metric" aria-controls="scored-case"></button>
+            <button id="scored-next" class="scored-arrow" type="button" aria-label="Next metric" aria-controls="scored-case"></button>
+          </div>
+        </div>
+        <div class="scored-navigation" role="group" aria-label="Playback controls">
+          <span id="scored-position" role="status"></span>
+          <button id="scored-autoplay" type="button">Disable video autoplay</button>
+        </div>
+        <p class="load-status" id="scored-status" role="status"></p>
+      </div>
+    </section>
+
+    <section class="project-section method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <header class="section-header">
+          <h2 id="method-title">How evaluation works</h2>
+          <p>Track distinct instances across the clip and verify which requested slots they fulfill.</p>
+        </header>
+        <figure class="method-figure project-panel">
+          <a class="figure-media" href="assets/evaluation-pipeline.pdf" target="_blank" rel="noopener" aria-label="Open the evaluation pipeline figure in a new tab">
+            <img src="assets/evaluation-pipeline.webp" alt="Prompt annotation feeds per-category instance tracking and per-track verification. Slot–track matching produces the fulfillment metrics." loading="lazy" width="1900" height="503">
+          </a>
+          <figcaption>Frames are from a generated video, and verdict marks are illustrative.</figcaption>
+        </figure>
+        <div class="section-actions">
+          <a class="button text-button" href="assets/evaluation-pipeline.pdf" target="_blank" rel="noopener">Open full figure <span aria-hidden="true">↗</span></a>
+        </div>
+        <ol class="method-steps" role="list">
+          <li><h3>Parse the prompt</h3><p>Create one slot per requested instance, with its category, attributes and actions.</p></li>
+          <li><h3>Track each category</h3><p>SAM 3.1 tracks requested categories over 24 sampled frames. Retained tracks provide clip-level and per-frame counts.</p></li>
+          <li><h3>Verify each track</h3><p>Qwen3-VL checks whether each required attribute or action holds for the tracked object, including any specified direction.</p></li>
+          <li><h3>Match one to one</h3><p>Maximum bipartite matching assigns each track to at most one eligible slot. Joint requires both on the same track.</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="content section-copy">
+        <p>Adapted from Eliahu Horwitz’s <a href="https://github.com/eliahuhorwitz/Academic-project-page-template/tree/original-version" target="_blank" rel="noopener">Academic Project Page Template</a>. The page layout has been adapted for MultiObjBench and the adapted template is licensed under <a rel="license noopener" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.</p>
+      </div>
+    </div>
+  </footer>
+  <noscript><p class="wrap">Enable JavaScript to view the interactive leaderboard and video selector.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,223 @@
+{
+  "benchmark": "MultiObjBench",
+  "source": {
+    "paper": "Full anonymous submission with appendix (2026-11-30), Table 2, page 6",
+    "paper_file": "documents/paper.pdf",
+    "source_pdf_sha256": "e8a2451cb3efedef97ec2808a3bfe29c407fe06ade2837b3e54c90b8e37772f6",
+    "report_file": "verified-report-formal650.json.gz",
+    "report_sha256": "c8bb1efa0194cc7bcf696f2a7d2d0bd89ca0dcb792aa0cdf065c9a4d3bb2ce1e",
+    "data_version": "paper-standard-formal650-20261115",
+    "prompt_manifest_sha256": "b050b2d7d4f7f0bdb7e92480c2175e330c2d89430b8d7ce8a4ba8c3a7ceb9136",
+    "semantic_annotation_version": "semantic650_v4_directional_action_green_teapot_20261115",
+    "aggregation": "Equal-weight per-video means on the intersection of eligible prompts across all 11 models, computed independently for each metric."
+  },
+  "unit": "percent",
+  "display_decimals": 2,
+  "metrics": [
+    {
+      "id": "CP",
+      "name": "Category Presence",
+      "report_field": "category_presence",
+      "common_prompts": 650,
+      "definition": "Share of requested categories with at least one retained track."
+    },
+    {
+      "id": "VCA",
+      "name": "Video Count Accuracy",
+      "report_field": "category_exact",
+      "common_prompts": 650,
+      "definition": "Share of requested categories with the exact number of distinct tracks across the clip."
+    },
+    {
+      "id": "ACE",
+      "name": "All-Category Exact",
+      "report_field": "all_exact",
+      "common_prompts": 650,
+      "definition": "Share of videos with exact clip-level counts for every requested category."
+    },
+    {
+      "id": "FCA",
+      "name": "Frame Count Accuracy",
+      "report_field": "framewise_category_exact",
+      "common_prompts": 650,
+      "definition": "Share of sampled frame–category pairs with the exact number of visible tracks, averaged per video."
+    },
+    {
+      "id": "Attribute",
+      "name": "Attribute fulfillment",
+      "report_field": "slots.attribute",
+      "common_prompts": 492,
+      "definition": "Share of applicable slots matched to a track that passes all required attributes."
+    },
+    {
+      "id": "Action",
+      "name": "Action fulfillment",
+      "report_field": "slots.dynamic_action",
+      "common_prompts": 646,
+      "definition": "Share of applicable slots matched to a track that passes all required actions, including specified directions."
+    },
+    {
+      "id": "Joint",
+      "name": "Joint fulfillment",
+      "report_field": "slots.joint_attribute_action",
+      "common_prompts": 483,
+      "definition": "Share of slots requesting both types matched to a single track that passes the required attributes and actions."
+    }
+  ],
+  "models": [
+    {
+      "id": "cogvideox",
+      "model": "CogVideoX-5B",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "65.14",
+        "VCA": "26.44",
+        "ACE": "9.69",
+        "FCA": "24.22",
+        "Attribute": "49.50",
+        "Action": "48.70",
+        "Joint": "42.05"
+      }
+    },
+    {
+      "id": "hunyuan",
+      "model": "HunyuanVideo-1.5",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "85.81",
+        "VCA": "35.96",
+        "ACE": "9.23",
+        "FCA": "34.24",
+        "Attribute": "70.57",
+        "Action": "68.00",
+        "Joint": "61.63"
+      }
+    },
+    {
+      "id": "wan",
+      "model": "Wan2.2",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "84.49",
+        "VCA": "33.45",
+        "ACE": "11.08",
+        "FCA": "33.65",
+        "Attribute": "76.60",
+        "Action": "68.45",
+        "Joint": "64.89"
+      }
+    },
+    {
+      "id": "sana",
+      "model": "SANA-Video 2.0",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "76.46",
+        "VCA": "21.18",
+        "ACE": "5.85",
+        "FCA": "22.99",
+        "Attribute": "58.05",
+        "Action": "59.14",
+        "Joint": "47.35"
+      }
+    },
+    {
+      "id": "ltx",
+      "model": "LTX-2.5",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "80.09",
+        "VCA": "30.59",
+        "ACE": "9.69",
+        "FCA": "30.54",
+        "Attribute": "71.67",
+        "Action": "65.72",
+        "Joint": "63.78"
+      }
+    },
+    {
+      "id": "minimax_h3",
+      "model": "MiniMax-H3",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "84.23",
+        "VCA": "42.58",
+        "ACE": "12.15",
+        "FCA": "35.35",
+        "Attribute": "73.22",
+        "Action": "68.46",
+        "Joint": "63.83"
+      }
+    },
+    {
+      "id": "longlive2_bf16_5b",
+      "model": "LongLive 2.0-5B",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "71.44",
+        "VCA": "27.38",
+        "ACE": "8.31",
+        "FCA": "28.11",
+        "Attribute": "56.39",
+        "Action": "52.38",
+        "Joint": "45.04"
+      }
+    },
+    {
+      "id": "cosmos_predict2_5_14b",
+      "model": "Cosmos-Predict2.5-14B",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "81.89",
+        "VCA": "41.50",
+        "ACE": "14.31",
+        "FCA": "41.57",
+        "Attribute": "68.97",
+        "Action": "60.48",
+        "Joint": "55.49"
+      }
+    },
+    {
+      "id": "lingbot_moe30b_a3b",
+      "model": "LingBot-MoE-30B-A3B",
+      "group": "Open-weight",
+      "scores": {
+        "CP": "82.52",
+        "VCA": "40.23",
+        "ACE": "12.00",
+        "FCA": "36.30",
+        "Attribute": "71.70",
+        "Action": "70.97",
+        "Joint": "64.51"
+      }
+    },
+    {
+      "id": "seedance25",
+      "model": "Seedance 2.5",
+      "group": "Commercial",
+      "scores": {
+        "CP": "85.82",
+        "VCA": "49.70",
+        "ACE": "18.31",
+        "FCA": "34.55",
+        "Attribute": "76.03",
+        "Action": "74.54",
+        "Joint": "69.25"
+      }
+    },
+    {
+      "id": "veo31_fast",
+      "model": "Veo 3.1 Fast",
+      "group": "Commercial",
+      "scores": {
+        "CP": "89.05",
+        "VCA": "39.86",
+        "ACE": "11.54",
+        "FCA": "38.00",
+        "Attribute": "80.99",
+        "Action": "76.85",
+        "Joint": "71.79"
+      }
+    }
+  ]
+}

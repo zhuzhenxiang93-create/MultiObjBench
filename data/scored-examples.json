@@ -1,0 +1,177 @@
+[
+  {
+    "id": "CP",
+    "name": "Category Presence",
+    "definition": "Share of requested categories with at least one retained track.",
+    "prompt_id": "hard_n07_007",
+    "prompt": "A piebald mule walks through a hay meadow as a cream-woolled Merino sheep grazes and speckled guinea fowl pecks nearby. A black-and-white dog runs beside a brown goat trotting after a red hen and a gray farm cat prowling through the grass.",
+    "clips": [
+      {
+        "role": "higher",
+        "model": "Seedance 2.5",
+        "score": 100.0,
+        "file": "media/scored/cp-higher-6730519eb2a0.mp4",
+        "poster": "media/scored/cp-higher-6730519eb2a0.jpg",
+        "basis": "All seven requested animal categories have a retained track."
+      },
+      {
+        "role": "lower",
+        "model": "SANA-Video 2.0",
+        "score": 28.57,
+        "file": "media/scored/cp-lower-056730be3582.mp4",
+        "poster": "media/scored/cp-lower-056730be3582.jpg",
+        "basis": "Only the mule and chicken categories have retained tracks (2 of 7). Multiple chicken tracks count as one category."
+      }
+    ]
+  },
+  {
+    "id": "VCA",
+    "name": "Video Count Accuracy",
+    "definition": "Share of requested categories whose distinct instance count matches the prompt over the full clip.",
+    "prompt_id": "easy_n02_005",
+    "prompt": "Two sailboats cut across a windy coastal bay.",
+    "clips": [
+      {
+        "role": "higher",
+        "model": "Wan2.2",
+        "score": 100.0,
+        "file": "media/scored/vca-higher.mp4",
+        "poster": "media/scored/vca-higher.jpg",
+        "basis": "The clip-level sailboat count matches the requested two."
+      },
+      {
+        "role": "lower",
+        "model": "SANA-Video 2.0",
+        "score": 0.0,
+        "file": "media/scored/vca-lower.mp4",
+        "poster": "media/scored/vca-lower.jpg",
+        "basis": "The clip-level sailboat count differs from the requested two."
+      }
+    ]
+  },
+  {
+    "id": "ACE",
+    "name": "All-Category Exact",
+    "definition": "100% when every requested category has exactly the required count over the clip; 0% when any count differs.",
+    "prompt_id": "easy_n07_010",
+    "prompt": "In an open pasture, four chickens peck while three farmers walk.",
+    "clips": [
+      {
+        "role": "higher",
+        "model": "Veo 3.1 Fast",
+        "score": 100.0,
+        "file": "media/scored/ace-higher.mp4",
+        "poster": "media/scored/ace-higher.jpg",
+        "basis": "Both requested category counts are exact."
+      },
+      {
+        "role": "lower",
+        "model": "SANA-Video 2.0",
+        "score": 0.0,
+        "file": "media/scored/ace-lower-4cea8b378df5.mp4",
+        "poster": "media/scored/ace-lower-4cea8b378df5.jpg",
+        "basis": "The evaluator counts both categories, but neither count matches the prompt."
+      }
+    ]
+  },
+  {
+    "id": "FCA",
+    "name": "Frame Count Accuracy",
+    "definition": "Share of frame–category pairs with the exact requested count across 24 sampled frames.",
+    "prompt_id": "easy_n06_001",
+    "prompt": "Six ducks paddle across a neighborhood pond.",
+    "clips": [
+      {
+        "role": "higher",
+        "model": "Seedance 2.5",
+        "score": 100.0,
+        "file": "media/scored/fca-higher.mp4",
+        "poster": "media/scored/fca-higher.jpg",
+        "basis": "The duck count matches six in all 24 sampled frames."
+      },
+      {
+        "role": "lower",
+        "model": "Wan2.2",
+        "score": 0.0,
+        "file": "media/scored/fca-lower.mp4",
+        "poster": "media/scored/fca-lower.jpg",
+        "basis": "The duck count matches six in none of the 24 sampled frames."
+      }
+    ]
+  },
+  {
+    "id": "Attribute",
+    "name": "Attribute fulfillment",
+    "definition": "Share of applicable requested instances matched to a track that passes all its attribute requirements.",
+    "prompt_id": "mid_n17_001",
+    "prompt": "At an outdoor produce stall, a vendor in a blue apron arranges five glossy red apples, four speckled yellow pears, and three orange pumpkins beside two wicker baskets, a green scale, and a wooden crate.",
+    "clips": [
+      {
+        "role": "higher",
+        "model": "Veo 3.1 Fast",
+        "score": 100.0,
+        "file": "media/scored/attribute-higher-592f27da3496.mp4",
+        "poster": "media/scored/attribute-higher-592f27da3496.jpg",
+        "basis": "All 17 requested instances match tracks with the required attributes, including the vendor’s blue apron and the glossy red apples."
+      },
+      {
+        "role": "lower",
+        "model": "CogVideoX-5B",
+        "score": 35.29,
+        "file": "media/scored/attribute-lower-7d1e678562ba.mp4",
+        "poster": "media/scored/attribute-lower-7d1e678562ba.jpg",
+        "basis": "Six of the 17 requested instances match tracks with the required attributes."
+      }
+    ]
+  },
+  {
+    "id": "Action",
+    "name": "Action fulfillment",
+    "definition": "Share of applicable requested instances matched to a track that passes all its action requirements.",
+    "prompt_id": "mid_n08_007",
+    "prompt": "Two brown dogs trot ahead, a red-coated child runs along the path, and three white ducks paddle near the bank beside a residential riverside path. Two green route signs stand.",
+    "clips": [
+      {
+        "role": "higher",
+        "model": "Veo 3.1 Fast",
+        "score": 100.0,
+        "file": "media/scored/action-higher-357f784c41c3.mp4",
+        "poster": "media/scored/action-higher-357f784c41c3.jpg",
+        "basis": "Both dogs trot, the child runs, and three ducks paddle. All six requested actions pass."
+      },
+      {
+        "role": "lower",
+        "model": "SANA-Video 2.0",
+        "score": 16.67,
+        "file": "media/scored/action-lower-316a3c9a6bd9.mp4",
+        "poster": "media/scored/action-lower-316a3c9a6bd9.jpg",
+        "basis": "One of the two dogs passes the trotting check. Neither the running child nor the three paddling ducks earns an action match (1 of 6)."
+      }
+    ]
+  },
+  {
+    "id": "Joint",
+    "name": "Joint fulfillment",
+    "definition": "Share of applicable requested instances whose attributes and actions pass on the same track.",
+    "prompt_id": "mid_n07_010",
+    "prompt": "A brown-streaked sparrow hops beside the rink, two white arctic foxes bound across the snow, and three yellow snowmobiles travel along the trail at a winter recreation area. A silver gondola cabin moves along the cable.",
+    "clips": [
+      {
+        "role": "higher",
+        "model": "MiniMax-H3",
+        "score": 71.43,
+        "file": "media/scored/joint-higher-42bbcff167d3.mp4",
+        "poster": "media/scored/joint-higher-42bbcff167d3.jpg",
+        "basis": "One arctic fox, three snowmobiles and one gondola cabin pass both checks (5 of 7)."
+      },
+      {
+        "role": "lower",
+        "model": "Veo 3.1 Fast",
+        "score": 57.14,
+        "file": "media/scored/joint-lower-251d5d52f357.mp4",
+        "poster": "media/scored/joint-lower-251d5d52f357.jpg",
+        "basis": "Three snowmobiles and one gondola cabin pass both checks (4 of 7)."
+      }
+    ]
+  }
+]
