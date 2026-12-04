@@ -3,7 +3,13 @@ import {frameBoxes, trackResults} from "./data/airport-tracks.js";
 
 const A = "assets/walkthrough/";
 const normalizedBox = ([x0, y0, x1, y1]) => [x0 / 720, y0 / 405, x1 / 720, y1 / 405];
-const BLUE = "#3B6EA8", CYAN = "#00A4D8", PINK = "#CF3F96", GREY = "#8a9099";
+const TRACK_COLORS = {
+  "truck 0": "#165BB5",
+  "truck 1": "#AE4B00",
+  "person 0": "#A81864",
+  "person 1": "#007348",
+  "person 2": "#6840A9",
+};
 const T_FRAMES = 24, MIN_FRAMES = 2, MIN_SCORE = 0.7;
 const EASE = "cubic-bezier(.2, .7, .2, 1)";
 
@@ -38,7 +44,7 @@ const EXAMPLE = {
     };
   }),
   tracks: trackResults.map(track => ({
-    ...track, color: track.spurious ? GREY : [BLUE, CYAN, PINK][Number(track.id.split(" ")[1])],
+    ...track, color: TRACK_COLORS[track.id] ?? "#737780",
   })),
   figureMatching: {1: [[0, 1], [1, 0]]},
   frameNote: "Select a frame to pause. Press Play to continue.",
@@ -260,9 +266,53 @@ export function setupWalkthrough(root) {
   for (const layer of layers) { layer.alt = ""; layer.decoding = "async"; }
   let topLayer = 0, frameSrc = "";
   const boxLayer = h("div", "wk-boxes");
+  const labelLayer = h("div", "wk-box-labels");
   const timeChip = h("span", "wk-time");
-  frameHost.append(...layers, boxLayer, timeChip);
+  frameHost.append(...layers, boxLayer, labelLayer, timeChip);
   for (const frame of ex.frames) { const preload = new Image(); preload.src = frame.src; }
+
+  // Place labels in frame coordinates so later boxes and their animations cannot cover the text.
+  let visibleBoxes = [];
+  function placeLabels() {
+    const width = labelLayer.clientWidth, height = labelLayer.clientHeight;
+    if (!width || !height) return;
+    const gap = 3;
+    const occupied = [];
+    for (const [i, label] of Array.from(labelLayer.children).entries()) {
+      const {r, track} = visibleBoxes[i];
+      const [left, top, right, bottom] = [r[0] * width, r[1] * height, r[2] * width, r[3] * height];
+      const w = label.offsetWidth, h = label.offsetHeight;
+      // Prefer opposite corners for the two trucks and for the two adjacent crew members.
+      const xs = track === "truck 1" || track === "person 0"
+        ? [right - w, left, right, left - w] : [left, right - w, left - w, right];
+      const ys = track === "person 1"
+        ? [bottom, bottom - h, top - h, top] : [top - h, top, bottom, bottom - h];
+      // Occupied edges provide additional positions when several tracks touch the image boundary.
+      ys.push(...occupied.flatMap(rect => [rect.y + rect.h + gap, rect.y - h - gap]));
+      let best;
+      for (const y0 of ys) {
+        const y = Math.max(0, Math.min(Math.round(y0), height - h));
+        for (const x0 of xs) {
+          const x = Math.max(0, Math.min(Math.round(x0), width - w));
+          if (occupied.some(rect => x < rect.x + rect.w + gap && x + w + gap > rect.x &&
+              y < rect.y + rect.h + gap && y + h + gap > rect.y)) continue;
+          const dx = Math.max(left - x - w, x - right, 0);
+          const dy = Math.max(top - y - h, y - bottom, 0);
+          const distance = dx * dx + dy * dy;
+          if (!best || distance < best.distance) best = {x, y, distance};
+          if (distance === 0) break;
+        }
+        if (best?.distance === 0) break;
+      }
+      if (best) {
+        label.style.left = best.x + "px";
+        label.style.top = best.y + "px";
+        occupied.push({...best, w, h});
+      }
+    }
+  }
+  new ResizeObserver(placeLabels).observe(labelLayer);
+  document.fonts.ready.then(placeLabels);
 
   function renderFrame(index, {boxes = true, focus = null} = {}) {
     const frame = ex.frames[index];
@@ -278,6 +328,8 @@ export function setupWalkthrough(root) {
     timeChip.textContent = frame.t;
     const had = boxLayer.childElementCount > 0;
     boxLayer.replaceChildren();
+    labelLayer.replaceChildren();
+    visibleBoxes = boxes ? frame.boxes : [];
     if (!boxes) return;
     for (const box of frame.boxes) {
       const [x0, y0, x1, y1] = box.r;
@@ -288,9 +340,13 @@ export function setupWalkthrough(root) {
       if (focus && focus !== box.track) node.classList.add("dim");
       node.dataset.track = box.track;
       node.title = [box.track, ...track.checks.map(check => `${check.kind}: ${passes(check) ? "pass" : "fail"}`)].join(" · ");
-      node.append(h("b", undefined, box.track));
       boxLayer.append(node);
+      const label = h("b", "wk-box-label", box.track);
+      label.style.setProperty("--c", track.color);
+      label.title = node.title;
+      labelLayer.append(label);
     }
+    placeLabels();
   }
 
   // Strip of the 24 sampled frames: ticks, sampled thumbnails, a playhead and one bar per track.
