@@ -574,6 +574,8 @@ th[aria-sort] .sort-button, th[aria-sort] .sort-button .arrow { color: var(--acc
 .wk-boxes { position: absolute; inset: 0; }
 .wk-box { position: absolute; border: 2px solid var(--c); border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .85), inset 0 0 0 1px rgba(255, 255, 255, .5); transition: opacity .3s var(--wk-ease); }
 .wk-box b { position: absolute; left: -2px; top: -2px; padding: 0 5px; background: var(--c); color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; border-radius: 3px 0 3px 0; white-space: nowrap; }
+.wk-box[data-track^="truck"] b { left: auto; right: -2px; }
+.wk-box[data-track="person 1"] b { top: auto; bottom: -2px; }
 .wk-box.dim { opacity: .3; }
 .wk-time { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(15, 18, 20, .78); color: #fff; font-family: var(--mono); font-size: 12px; }
 .walk-frame-note { font-size: 12.5px; color: var(--text-3); margin-top: 8px; }
@@ -587,7 +589,9 @@ th[aria-sort] .sort-button, th[aria-sort] .sort-button .arrow { color: var(--acc
 .wk-strip-viewport .wk-lane { min-width: calc(24 * 42px); }
 .wk-strip-viewport .wk-thumb { width: max-content; }
 .wk-thumbs { position: relative; height: 38px; }
-.wk-thumb { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translateX(-50%); opacity: .4; transition: opacity .3s var(--wk-ease); }
+.wk-thumb { appearance: none; border: 0; padding: 0; background: transparent; cursor: pointer; position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translateX(-50%); opacity: .4; transition: opacity .3s var(--wk-ease); }
+.wk-thumb:focus-visible { outline: 2px solid var(--found); outline-offset: 2px; }
+.wk-thumb:hover { opacity: 1; }
 .wk-thumb.left { transform: translateX(-88%); }
 .wk-thumb.right { transform: translateX(-12%); }
 .wk-thumb.end { transform: translateX(-92%); }

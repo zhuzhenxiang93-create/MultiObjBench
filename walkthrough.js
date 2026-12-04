@@ -1,14 +1,8 @@
-// Animated walkthrough: how MultiObjBench evaluates one generated video.
-// The example is the worked example of the paper's overview figure (Fig. 2, the airport prompt). The steps
-// follow Sec. 3.3 "Evaluation Protocol". EXAMPLE.note lists what is taken from the figure and what is
-// illustrative; everything marked illustrative below was chosen to agree with the figure's scores.
-//
-// Structure: the left column (prompt, frame, sampled-frame strip, ledger of slots and tracks) is built once
-// and only updated, so its parts can transition. The right panel is rebuilt for each beat; elements that
-// continue an object from the left column fly in from it (FLIP).
+// Airport walkthrough using the archived SAM and Qwen outputs.
+import {frameBoxes, trackResults} from "./data/airport-tracks.js";
 
 const A = "assets/walkthrough/";
-const px = ([x0, y0, x1, y1]) => [x0 / 1280, y0 / 720, x1 / 1280, y1 / 720];
+const normalizedBox = ([x0, y0, x1, y1]) => [x0 / 720, y0 / 405, x1 / 720, y1 / 405];
 const BLUE = "#3B6EA8", CYAN = "#00A4D8", PINK = "#CF3F96", GREY = "#8a9099";
 const T_FRAMES = 24, MIN_FRAMES = 2, MIN_SCORE = 0.7;
 const EASE = "cubic-bezier(.2, .7, .2, 1)";
@@ -16,6 +10,8 @@ const EASE = "cubic-bezier(.2, .7, .2, 1)";
 // Verdicts: "pass" | "fail" | "uncertain". A requirement passes only if predicate and binding both pass.
 const P = "pass", F = "fail", U = "uncertain";
 const GLYPH = {[P]: "✓", [F]: "✗", [U]: "?"};
+
+const SOURCE_FRAMES = [0, 6, 12, 18, 25, 31, 37, 43, 50, 56, 62, 68, 75, 81, 87, 93, 100, 106, 112, 118, 125, 131, 137, 144];
 
 const EXAMPLE = {
   source: "Paper Fig. 2 · generated video",
@@ -27,57 +23,36 @@ const EXAMPLE = {
     {t: "."},
   ],
   groups: [
-    {cat: "fuel truck", short: "trucks", query: "truck", count: 2, attribute: "white", action: "moves toward a gate", slot: "truck slot"},
+    {cat: "fuel truck", short: "trucks", query: "truck", count: 2, attribute: "white", action: "moves", slot: "truck slot"},
     {cat: "ground crew", short: "crew", query: "person", count: 2, attribute: "orange vest", action: "walks", slot: "crew slot"},
   ],
   totals: "4 slots in 2 categories",
-  // Seedance 2.5, mid_n04_002. Source-frame indices at 24 fps and retained counts from the SAM receipts.
-  frames: [
-    // [source frame, visible trucks, visible people, paper image, paper box for person 0]
-    [0, 1, 1], [6, 2, 1],
-    [12, 2, 1, "airport_frame_0500ms.jpg", [.004, .008, .212, .580]],
-    [18, 2, 2, "airport_frame_0750ms.jpg", [.077, .008, .241, .562]],
-    [25, 2, 3], [31, 2, 3], [37, 2, 3], [43, 2, 3], [50, 2, 3],
-    [56, 2, 3], [62, 2, 3], [68, 2, 3], [75, 2, 3], [81, 2, 3],
-    [87, 2, 3], [93, 2, 3], [100, 2, 3], [106, 2, 3], [112, 2, 3],
-    [118, 2, 3], [125, 2, 3], [131, 2, 3], [137, 2, 3],
-    [144, 2, 3, "airport_frame_6s.jpg", [.412, .243, .482, .523]],
-  ].map(([sourceFrame, trucks, people, asset, box], tick) => ({
-    src: A + (asset ?? `airport_f${String(sourceFrame).padStart(3, "0")}.jpg`),
-    t: (sourceFrame / 24).toFixed(2) + " s", tick,
-    visible: [trucks, people], boxes: box ? [{track: "person 0", r: box}] : [],
+  frames: frameBoxes.map((observations, tick) => {
+    const sourceFrame = SOURCE_FRAMES[tick];
+    const anchors = {12: "airport_frame_0500ms.jpg", 18: "airport_frame_0750ms.jpg", 144: "airport_frame_6s.jpg"};
+    const asset = anchors[sourceFrame] ?? `airport_f${String(sourceFrame).padStart(3, "0")}.jpg`;
+    const boxes = Object.entries(observations).map(([track, coordinates]) => ({track, r: normalizedBox(coordinates)}));
+    return {
+      src: A + asset, t: (sourceFrame / 24).toFixed(2) + " s", tick, boxes,
+      visible: ["truck", "person"].map(query => boxes.filter(box => box.track.startsWith(query)).length),
+    };
+  }),
+  tracks: trackResults.map(track => ({
+    ...track, color: track.spurious ? GREY : [BLUE, CYAN, PINK][Number(track.id.split(" ")[1])],
   })),
-  frameNote: "The three frames used in Fig. 2 show its box for person 0.",
-  // Candidate tracks. `first`/`last` (ticks seen) and `score` are illustrative readouts that agree with the
-  // figure's visible-track counts; the retained totals (2 trucks, 3 persons) are those of Fig. 2. The last
-  // candidate is an illustrative spurious detection.
-  tracks: [
-    {id: "truck 0", group: 0, color: BLUE, first: 0, last: 23, score: 0.96,
-      crops: [{src: A + "airport_frame_6s.jpg", r: [0, 0, .46, .53], t: "6 s"}], illustrativeCrop: true,
-      checks: [{kind: "attribute", predicate: P, binding: P}, {kind: "action", predicate: P, binding: P, times: ["0.50 s", "6.00 s"]}]},
-    {id: "truck 1", group: 0, color: CYAN, first: 1, last: 23, score: 0.94,
-      crops: [{src: A + "airport_frame_6s.jpg", r: [.53, 0, 1, .54], t: "6 s"}], illustrativeCrop: true,
-      checks: [{kind: "attribute", predicate: P, binding: P},
-        {kind: "action", predicate: P, binding: F, times: ["0.50 s", "6.00 s"], why: "A truck does move toward the gate, but the motion is attributed to the neighbouring truck, not to the boxed one."}]},
-    {id: "person 0", group: 1, color: BLUE, first: 0, last: 23, score: 0.93,
-      crops: [{src: A + "airport_frame_1s.jpg", r: px([116, 0, 361, 413]), t: "1 s"}, {src: A + "airport_frame_6s.jpg", r: px([519, 168, 627, 381]), t: "6 s"}],
-      checks: [{kind: "attribute", predicate: P, binding: P}, {kind: "action", predicate: P, binding: P, times: ["1 s", "6 s"]}]},
-    {id: "person 1", group: 1, color: CYAN, first: 3, last: 23, score: 0.90,
-      crops: [{src: A + "airport_frame_6s.jpg", r: [.545, .27, .61, .51], t: "6 s"}], illustrativeCrop: true,
-      checks: [{kind: "attribute", predicate: P, binding: P}, {kind: "action", predicate: P, binding: P, times: ["0.75 s", "6.00 s"]}]},
-    {id: "person 2", group: 1, color: PINK, first: 4, last: 23, score: 0.84,
-      crops: [], // no crop in the paper figure and no safe way to tell which detection this is
-      checks: [{kind: "attribute", predicate: P, binding: P}, {kind: "action", predicate: P, binding: P, times: ["3.00 s", "6.00 s"]}]},
-    {id: "person 3", group: 1, color: GREY, first: 9, last: 9, score: 0.52, spurious: true},
-  ],
-  // The matching drawn in Fig. 2 for the crew slots: [slot, track index within the group].
   figureMatching: {1: [[0, 1], [1, 0]]},
+  frameNote: "Select a frame to pause. Press Play to continue.",
   note: [
-    ["From the paper's Fig. 2", "the prompt and its annotation (two groups, four slots); the three frames with the box of track person 0; the visible-track counts per frame and the distinct-track counts (2 truck tracks, 3 person tracks); the two crops of person 0 and its two passing checks; the crew matching with all six pairs eligible; and the scores crew 2 / 2, trucks 1 / 2 and Joint 3 / 4. Cat. Presence 2 / 2 and Video Count Acc. 1 / 2 are also in the figure, where they are derived from its track counts. ACE 0 follows from the same counts. The timeline shows all 24 samples from the original Seedance 2.5 clip, with visible counts from its evaluation records."],
-    ["Illustrative", "the dropped candidate “person 3” and every frames-seen and mean-score readout, with the track bars on the 24-frame strip; the crops of truck 0, truck 1 and person 1, which are cut from the 6 s frame without knowing which object carries which track id; the verdicts of every track other than person 0, including which truck fails and why; and the times listed for the action checks. These were chosen to agree with the figure's scores. The paper marks the verdicts in its own figure as illustrative too."],
+    ["Tracking", "Boxes come from the archived SAM outputs for this clip. Each label gives the SAM query and track ID. The bars span the samples in which each track was visible."],
+    ["Verification", "Attribute and action verdicts come from Qwen for the same track. The truck action in this record is move. The two times shown for each action are the first and last cited evidence samples."],
   ],
 };
-for (const track of EXAMPLE.tracks) track.frames = track.last - track.first + 1;
+for (const track of EXAMPLE.tracks.filter(track => !track.spurious)) {
+  track.crops = [track.first, track.last].map(tick => {
+    const frame = EXAMPLE.frames[tick];
+    return {src: frame.src, t: frame.t, r: frame.boxes.find(box => box.track === track.id).r};
+  });
+}
 
 const retained = EXAMPLE.tracks.filter((track) => !track.spurious);
 const passes = (check) => check.predicate === P && check.binding === P;
@@ -224,7 +199,7 @@ export function setupWalkthrough(root) {
     playing = on;
     autoPaused = false;
     clearTimeout(timer);
-    if (on && beat >= beats.length - 1) { beat = 0; shown = -1; }
+    if (on) started = true;
     if (on) { render(); schedule(); }
     updateControls();
   }
@@ -232,8 +207,7 @@ export function setupWalkthrough(root) {
     clearTimeout(timer);
     if (!playing) return;
     timer = setTimeout(() => {
-      if (beat >= beats.length - 1) { playing = false; updateControls(); return; }
-      beat += 1;
+      beat = (beat + 1) % beats.length;
       render();
       schedule();
     }, BEAT_MS);
@@ -244,14 +218,14 @@ export function setupWalkthrough(root) {
     if (playing) schedule();
   }
   function updateControls() {
-    const atEnd = beat >= beats.length - 1;
-    playButton.textContent = playing ? "Pause" : atEnd ? "Play again" : "Play";
+    playButton.textContent = playing ? "Pause" : "Play";
     playButton.setAttribute("aria-pressed", String(playing));
     root.classList.toggle("is-playing", playing);
   }
   playButton.addEventListener("click", () => setPlaying(!playing));
   replayButton.addEventListener("click", () => { beat = 0; shown = -1; setPlaying(true); });
   root.addEventListener("keydown", (event) => {
+    if (event.target.closest(".wk-thumb")) return;
     if (event.key === "ArrowRight") { event.preventDefault(); go(beat + 1); }
     if (event.key === "ArrowLeft") { event.preventDefault(); go(beat - 1); }
   });
@@ -312,6 +286,8 @@ export function setupWalkthrough(root) {
       node.style.cssText = `left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%;--c:${track.color}`;
       if (changed || !had) node.classList.add("is-new");
       if (focus && focus !== box.track) node.classList.add("dim");
+      node.dataset.track = box.track;
+      node.title = [box.track, ...track.checks.map(check => `${check.kind}: ${passes(check) ? "pass" : "fail"}`)].join(" · ");
       node.append(h("b", undefined, box.track));
       boxLayer.append(node);
     }
@@ -322,8 +298,25 @@ export function setupWalkthrough(root) {
   const ticks = h("div", "wk-ticks");
   for (let i = 0; i < T_FRAMES; i++) ticks.append(h("i", ex.frames.some((frame) => frame.tick === i) ? "real" : ""));
   const at = (tick) => `${(tick + .5) / T_FRAMES * 100}%`;
+  const firstFrameBeat = beats.findIndex(b => b.step === "track" && b.local === TRACK.firstFrame);
+  function selectFrame(index) {
+    started = true;
+    setPlaying(false);
+    go(firstFrameBeat + index);
+  }
   const thumbs = ex.frames.map((frame) => {
-    const thumb = h("span", "wk-thumb");
+    const thumb = h("button", "wk-thumb");
+    thumb.type = "button";
+    thumb.setAttribute("aria-label", `Frame ${frame.tick + 1} of ${ex.frames.length}, ${frame.t}`);
+    thumb.addEventListener("click", () => selectFrame(frame.tick));
+    thumb.addEventListener("keydown", event => {
+      const next = {ArrowLeft: frame.tick - 1, ArrowRight: frame.tick + 1, Home: 0, End: ex.frames.length - 1}[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      const index = Math.max(0, Math.min(ex.frames.length - 1, next));
+      selectFrame(index);
+      thumbs[index].focus({preventScroll: true});
+    });
     thumb.style.left = at(frame.tick);
     thumb.title = frame.t;
     const img = h("img");
@@ -348,7 +341,7 @@ export function setupWalkthrough(root) {
   barRows.append(...bars.map((item) => item.row));
   lane.append(thumbRow, ticks, barRows, playhead);
   const stripHead = h("p", "wk-strip-head");
-  stripHead.append(document.createTextNode(`${T_FRAMES} uniformly sampled frames `), h("span", "wk-illus", "track bars illustrative"));
+  stripHead.textContent = `${T_FRAMES} uniformly sampled frames`;
   const viewport = h("div", "wk-strip-viewport");
   viewport.append(lane);
   stripHost.replaceChildren(stripHead, viewport);
@@ -362,7 +355,8 @@ export function setupWalkthrough(root) {
     playhead.style.left = tick < 0 ? "0%" : at(tick);
     thumbs.forEach((thumb, i) => {
       thumb.classList.toggle("seen", tick >= ex.frames[i].tick);
-      thumb.classList.toggle("on", tick === ex.frames[i].tick);
+      thumb.classList.toggle("on", tick === i);
+      thumb.setAttribute("aria-pressed", String(tick === i));
     });
     if (tick !== lastTick) {
       if (tick < 0) viewport.scrollLeft = 0;
@@ -457,7 +451,6 @@ export function setupWalkthrough(root) {
     node.title = track.id;
     return node;
   };
-  const illustrative = (text = "illustrative") => h("span", "wk-illus", text);
   function cropBox(crop, color) {
     const [x0, y0, x1, y1] = crop.r;
     const box = h("div", "wk-cropbox");
@@ -531,10 +524,10 @@ export function setupWalkthrough(root) {
     }
     const filtered = state.filtered;
     const rule = h("p", `wk-rule${filtered ? " on" : ""}`);
-    rule.append(document.createTextNode("Keep a track only if it is seen in "), h("b", undefined, `≥ ${MIN_FRAMES} of ${T_FRAMES} frames`), document.createTextNode(" and its mean detection score is "), h("b", undefined, `> ${MIN_SCORE}`), document.createTextNode("."));
+    rule.append(document.createTextNode("Keep a track with detection support in "), h("b", undefined, `≥ ${MIN_FRAMES} of ${T_FRAMES} frames`), document.createTextNode(" and its mean detection score is "), h("b", undefined, `> ${MIN_SCORE}`), document.createTextNode("."));
     const table = h("table", "wk-table wk-cands");
     const head = h("tr");
-    head.append(h("th", undefined, "candidate track"), h("th", undefined, `frames seen (of ${T_FRAMES})`), h("th", undefined, "mean score"), h("th", undefined, "kept"));
+    head.append(h("th", undefined, "candidate track"), h("th", undefined, `support frames (of ${T_FRAMES})`), h("th", undefined, "mean score"), h("th", undefined, "kept"));
     table.append(head);
     ex.tracks.forEach((track, i) => {
       const row = h("tr", filtered && track.spurious ? "dropped" : "");
@@ -551,11 +544,11 @@ export function setupWalkthrough(root) {
     });
     panel.append(rule, table);
     const foot = h("p", "wk-small");
-    foot.append(illustrative(), document.createTextNode(" Frame counts, scores and the dropped candidate are illustrative. The retained totals are those of the paper figure."));
+    foot.textContent = "A tracker box can remain visible in a frame without an independent supporting detection.";
     panel.append(foot);
     if (!filtered) return `Tracking returns ${ex.tracks.length} candidate tracks. Short-lived and low-score detections have to be removed before anything is counted.`;
     const dropped = ex.tracks.find((track) => track.spurious);
-    return `${dropped.id} is seen in ${plural(dropped.frames, "frame")} with a mean score of ${dropped.score.toFixed(2)}, so it is dropped. ${ex.groups.map((group, g) => plural(groupTracks(g).length, `${group.query} track`)).join(" and ")} are retained.`;
+    return `${dropped.id} has detection support in ${plural(dropped.frames, "frame")} with a mean score of ${dropped.score.toFixed(2)}, so it is dropped. ${ex.groups.map((group, g) => plural(groupTracks(g).length, `${group.query} track`)).join(" and ")} are retained.`;
   }
 
   function panelCount(local) {
@@ -650,7 +643,6 @@ export function setupWalkthrough(root) {
     const head = h("p", "wk-verify-head");
     const label = chip(current);
     head.append(label, document.createTextNode(` checked against the ${group.cat} requirements`));
-    if (current.illustrativeCrop) head.append(document.createTextNode(" "), illustrative("illustrative crop"));
     body.append(head);
     if (opening && canFly()) flights.push([card, trackHome(current), 0]);
     current.checks.forEach((check, k) => {
@@ -721,12 +713,12 @@ export function setupWalkthrough(root) {
     }
     panel.append(table);
     const foot = h("p", "wk-small");
-    foot.append(illustrative(), document.createTextNode(" Only the two checks of person 0 are in the paper figure. The other verdicts are illustrative and agree with its scores."));
+    foot.textContent = "Verdicts apply to the marked track across the clip.";
     panel.append(foot);
 
     const check = current.checks[currentCheck];
     const req = requirement(check);
-    if (!passes(check)) return {focus: current, sentence: `${current.id}: “${req}” is present in the scene, so the predicate passes, but it does not belong to the boxed object. The binding fails, and so does the requirement.`};
+    if (!passes(check)) return {focus: current, sentence: `${current.id}: Qwen returned ${check.predicate} for the predicate “${req}” and ${check.binding} for binding.`};
     return {focus: current, sentence: check.kind === "action"
       ? `Qwen3-VL sees ${current.id} boxed and cropped over time. “${req}” is observed at two distinct times and belongs to the boxed object, so the action passes.`
       : `Qwen3-VL sees ${current.id} boxed and cropped. “${req}” is present and belongs to the boxed object, so the attribute passes.`};
@@ -871,10 +863,10 @@ export function setupWalkthrough(root) {
 
     let sentence = "";
     if (step.id === "parse") {
-      renderFrame(0, {boxes: false});
+      renderFrame(0);
       sentence = panelParse(local);
     } else if (step.id === "track") {
-      renderFrame(frameIndex, {boxes: local >= TRACK.firstFrame});
+      renderFrame(frameIndex);
       sentence = panelTrack(local, state);
     } else if (step.id === "count") {
       renderFrame(last);
@@ -896,14 +888,14 @@ export function setupWalkthrough(root) {
   }
 
   render();
-  if (reduced || !wide.matches) {
+  if (reduced) {
     go(beats.map((b) => b.step).lastIndexOf("parse"));
   } else {
-    // Autoplay only where the stage has a fixed height; on narrow screens the reader steps through.
+    // Start when the controls or frame enter view, including on narrow screens.
     new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !started) { started = true; setPlaying(true); }
       else if (!entry.isIntersecting && playing) { setPlaying(false); autoPaused = true; }
       else if (entry.isIntersecting && autoPaused) { playing = true; autoPaused = false; schedule(); updateControls(); }
-    }, {threshold: 0.35}).observe(root);
+    }, {threshold: 0}).observe(root);
   }
 }
