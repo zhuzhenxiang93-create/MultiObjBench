@@ -47,7 +47,7 @@ const EXAMPLE = {
     ...track, group: 0, color: TRACK_COLORS[track.id] ?? "#737780",
   })),
   figureMatching: {0: [[0, 1], [1, 0]]},
-  frameNote: "Select a frame to pause. Press Play to continue.",
+  frameNote: "Select a step or frame to pause. Press Play to continue.",
   note: [
     ["Tracking", "Boxes come from the archived SAM outputs for this clip. Each label gives the SAM query and track ID. The bars span the samples in which each track was visible."],
     ["Verification", "Attribute and action verdicts come from Qwen for the same track. The two times shown for each action are the first and last cited evidence samples."],
@@ -188,17 +188,21 @@ export function setupWalkthrough(root) {
     const item = h("li");
     const button = h("button");
     button.type = "button";
-    button.title = step.title;
+    button.title = `Pause at this step: ${step.title}`;
     button.append(h("i", undefined, String(index + 1)), h("span", undefined, step.name), h("em"));
     button.addEventListener("click", () => {
-      const first = beats.findIndex((b) => b.step === step.id);
-      const last = beats.map((b) => b.step).lastIndexOf(step.id);
-      go(playing ? first : last);
+      pauseForReading();
+      if (beats[beat].step !== step.id) go(beats.map((b) => b.step).lastIndexOf(step.id));
     });
     item.append(button);
     stepsHost.append(item);
     return button;
   });
+
+  function pauseForReading() {
+    started = true;
+    setPlaying(false);
+  }
 
   function setPlaying(on) {
     playing = on;
@@ -357,8 +361,7 @@ export function setupWalkthrough(root) {
   const at = (tick) => `${(tick + .5) / T_FRAMES * 100}%`;
   const firstFrameBeat = beats.findIndex(b => b.step === "track" && b.local === TRACK.firstFrame);
   function selectFrame(index) {
-    started = true;
-    setPlaying(false);
+    pauseForReading();
     go(firstFrameBeat + index);
   }
   const thumbs = ex.frames.map((frame) => {
