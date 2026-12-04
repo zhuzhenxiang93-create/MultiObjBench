@@ -386,7 +386,7 @@ export function setupWalkthrough(root) {
     const label = h("span", "wk-bar-id", track.id);
     const bar = h("span", "wk-bar");
     bar.style.left = `${track.first / T_FRAMES * 100}%`;
-    row.append(label, bar);
+    row.append(bar);
     return {track, row, label, bar};
   });
   const thumbRow = h("div", "wk-thumbs");
@@ -398,7 +398,11 @@ export function setupWalkthrough(root) {
   stripHead.textContent = `${T_FRAMES} uniformly sampled frames`;
   const viewport = h("div", "wk-strip-viewport");
   viewport.append(lane);
-  stripHost.replaceChildren(stripHead, viewport);
+  const labels = h("div", "wk-strip-labels");
+  labels.append(...bars.map(item => item.label));
+  const strip = h("div", "wk-strip-grid");
+  strip.append(labels, viewport);
+  stripHost.replaceChildren(stripHead, strip);
   let lastTick = -1;
 
   function renderStrip(tick, filtered) {
@@ -422,7 +426,7 @@ export function setupWalkthrough(root) {
       }
     }
     const arrivals = new Map(); // track id -> ms until the playhead reaches its first frame
-    for (const {track, row, bar} of bars) {
+    for (const {track, row, label, bar} of bars) {
       const seen = Math.max(0, Math.min(track.last, tick) - track.first + 1);
       const wasFound = row.classList.contains("found");
       // A bar starts growing when the playhead reaches the first frame of its track.
@@ -432,6 +436,7 @@ export function setupWalkthrough(root) {
       row.style.setProperty("--wait", `${wait}ms`);
       bar.style.width = `${seen / T_FRAMES * 100}%`;
       row.classList.toggle("found", seen > 0);
+      label.classList.toggle("found", seen > 0);
       row.classList.toggle("dropped", filtered && Boolean(track.spurious));
       if (seen > 0 && !wasFound) arrivals.set(track.id, wait);
     }
@@ -621,7 +626,7 @@ export function setupWalkthrough(root) {
       });
       const n = h("strong", "num");
       if (fresh) countUp(n, tracks.length, 250); else n.textContent = String(tracks.length);
-      found.append(h("small", undefined, "retained tracks"), dots, n);
+      found.append(h("small", undefined, "retained tracks"), n, dots);
       const sign = h("span", `wk-sign ${exact ? "ok" : "no"}${fresh ? " pop" : ""}`, exact ? "=" : "≠");
       sign.setAttribute("aria-label", exact ? "equals" : "does not equal");
       delay(sign, 950);
@@ -784,8 +789,9 @@ export function setupWalkthrough(root) {
     const head = h("figcaption");
     const score = h("span", "wk-graph-score");
     if (stage === 2) {
-      score.append(h("b", fresh ? "pop" : "", `${matched.length} / ${group.count}`), document.createTextNode(" slots fulfilled"));
-      if (fresh) delay(score.firstChild, 900);
+      score.classList.add("wk-joint");
+      score.append(document.createTextNode("Joint  "), h("strong", fresh ? "pop" : "", `${matched.length} / ${group.count}`));
+      if (fresh) delay(score.lastChild, 900);
     } else score.textContent = stage === 1 ? plural(candidates.length, "eligible pair") : "waiting";
     head.append(h("strong", undefined, group.cat), score);
     const slotCol = h("div", "wk-col slots"), trackCol = h("div", "wk-col tracks");
@@ -800,15 +806,19 @@ export function setupWalkthrough(root) {
       slotNodes.push(node);
       if (enter && canFly()) flights.push([node, slotHome(g, k), k * 90]);
     }
-    tracks.forEach((track, t) => {
+    // Keep the matched tracks aligned with their slots in both stages.
+    const matchedIds = matched.map(([, t]) => t);
+    const trackOrder = [...new Set([...matchedIds, ...tracks.keys()])];
+    trackOrder.forEach(t => {
+      const track = tracks[t];
       const used = stage === 2 && matched.some(([, index]) => index === t);
       const node = h("span", `wk-tracknode${used ? " used" : ""}${stage >= 1 && !eligible(track) ? " out" : ""}`);
       node.style.setProperty("--c", track.color);
       if (track.crops.length) node.append(cropBox(track.crops[track.crops.length - 1], track.color)); else node.append(dot(track));
       node.append(h("span", undefined, track.id));
-      if (stage >= 1) node.append(delay(h("em", `${eligible(track) ? "ok" : "no"}${fresh && stage === 1 ? " is-new" : ""}`, eligible(track) ? "e = 1" : "e = 0"), t * 120));
+      if (stage >= 1) node.append(delay(h("em", `${eligible(track) ? "ok" : "no"}${fresh && stage === 1 ? " is-new" : ""}`, stage === 2 ? (used ? "matched" : "unused") : (eligible(track) ? "e = 1" : "e = 0")), t * 120));
       trackCol.append(node);
-      trackNodes.push(node);
+      trackNodes[t] = node;
       if (enter && canFly()) flights.push([node, trackHome(track), 120 + t * 90]);
     });
     const svg = s("svg", {class: "wk-edges", "aria-hidden": "true"});
@@ -846,16 +856,6 @@ export function setupWalkthrough(root) {
     const legend = h("p", "wk-legend");
     legend.append(h("i", "cand"), document.createTextNode("eligible pair, e = a · b = 1"), h("i", "match"), document.createTextNode("matched"), h("span", undefined, "Each track fills at most one slot."));
     panel.append(legend);
-
-    const pills = h("div", "wk-metrics wk-joint");
-    const rows = MATCH_ORDER.map((g, i) => [`Joint · ${ex.groups[g].short}`, `${MATCH[g].matched.length} / ${ex.groups[g].count}`, finished || i < active || (i === active && local % 2 === 1), !finished && i === active && local % 2 === 1]);
-    rows.forEach(([name, value, known, fresh], i) => {
-      const pill = h("div", `wk-metric${known ? "" : " pending"}${i === rows.length - 1 ? " total" : ""}${fresh ? " pop" : ""}`);
-      delay(pill, finished ? 250 : 1000);
-      pill.append(h("span", undefined, name), h("strong", undefined, known ? value : "– / –"));
-      pills.append(pill);
-    });
-    panel.append(pills);
 
     if (finished) return `Joint fulfillment is the share of slots matched to a track that passes both its attribute and its action. Both requested crew members are matched. The third person track is unused.`;
     const match = MATCH[MATCH_ORDER[active]];

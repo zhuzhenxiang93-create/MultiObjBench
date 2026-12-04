@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=airport24-muted">
-  <script src="app.js?v=airport24-crew" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=crew-layout1">
+  <script src="app.js?v=crew-layout1" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -193,16 +193,16 @@
 
         <div class="walk" id="walk" tabindex="-1">
           <div class="walk-top">
+            <p class="walk-meta" id="walk-meta"></p>
             <div class="walk-ctrl">
               <button class="walk-btn primary" type="button" id="walk-play">Play</button>
               <button class="walk-btn" type="button" id="walk-replay">Replay</button>
             </div>
           </div>
+          <blockquote class="walk-prompt" id="walk-prompt"></blockquote>
           <ol class="walk-steps" id="walk-steps" aria-label="Evaluation steps; select a step to jump to it"></ol>
           <div class="walk-stage">
             <div class="walk-left">
-              <p class="walk-meta" id="walk-meta"></p>
-              <blockquote class="walk-prompt" id="walk-prompt"></blockquote>
               <div class="walk-frame" id="walk-frame"></div>
               <div class="walk-times" id="walk-times" role="group" aria-label="Choose a sampled frame"></div>
               <p class="walk-frame-note" id="walk-frame-note"></p>
