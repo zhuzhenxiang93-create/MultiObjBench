@@ -481,7 +481,6 @@ export function setupWalkthrough(root) {
   function renderLedger(state, arrivals) {
     for (const {g, k, chip, box} of slotChips) {
       const on = g < state.parsed;
-      if (on && !chip.classList.contains("on") && canFly()) flights.push([chip, phrases[g], 120 + k * 110]);
       chip.classList.toggle("on", on);
       const filled = state.matched[g]?.some(([slot]) => slot === k);
       chip.classList.toggle("filled", Boolean(state.matched[g]) && filled);
@@ -546,7 +545,23 @@ export function setupWalkthrough(root) {
       body.append(h("dt", undefined, "attribute"), h("dd", undefined, group.attribute), h("dt", undefined, "action"), h("dd", undefined, group.action));
       card.append(head, body);
       list.append(card);
-      if (i === local) { if (canFly()) flights.push([card, phrases[i], 0]); else card.classList.add("is-new"); }
+      if (i === local && motion()) {
+        afterLayout.push(() => {
+          const lines = phrases[i].getClientRects();
+          const from = lines[lines.length - 1];
+          if (!from) return;
+          Array.from(slots.children).forEach((marker, index) => {
+            const to = marker.getBoundingClientRect();
+            const dx = from.left + from.width / 2 - to.left - to.width / 2;
+            const dy = from.bottom - to.top;
+            marker.animate([
+              {transform: `translate(${dx}px, ${dy}px)`, opacity: 0},
+              {opacity: 1, offset: .15},
+              {transform: "translate(0, 0)", opacity: 1},
+            ], {duration: 440, delay: index * 100, easing: EASE, fill: "backwards"});
+          });
+        });
+      }
     });
     panel.append(list);
     if (local === ex.groups.length - 1) panel.append(delay(h("p", "wk-foot is-new", ex.totals), 500));
