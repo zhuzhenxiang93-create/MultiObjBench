@@ -798,28 +798,22 @@ th[aria-sort] .sort-button, th[aria-sort] .sort-button .arrow { color: var(--acc
 .wk-col.slots { align-self: flex-start; }
 .wk-col.slots .wk-slotchip { min-height: 34px; }
 .wk-graph.matched .wk-tracknode:not(.used) em { color: var(--text-3); }
-.walk-left, .walk-right { min-width: 0; }
-
-/* The final graph and its source frame share a row. The timeline spans both. */
-.walk-stage:has([data-step="match"]) {
-  grid-template-areas: "frame match" "evidence evidence";
-  row-gap: 12px;
-}
-.walk-stage:has([data-step="match"]) .walk-left { display: contents; }
-.walk-stage:has([data-step="match"]) .walk-frame { grid-area: frame; }
-.walk-stage:has([data-step="match"]) .walk-right { grid-area: match; }
-.walk-stage:has([data-step="match"]) .walk-evidence { grid-area: evidence; min-width: 0; }
-.walk-stage:has([data-step="match"]) .walk-times { margin-top: 0; }
+.walk-stage { grid-template-areas: "frame detail" "evidence evidence"; row-gap: 12px; }
+.walk-frame { grid-area: frame; }
+.walk-right { grid-area: detail; min-width: 0; }
+.walk-evidence { grid-area: evidence; min-width: 0; }
+.walk-evidence .walk-times { margin-top: 0; }
+.walk-summary { grid-column: 1 / -1; min-width: 0; }
+.walk-summary:empty { display: none; }
+.walk-summary .wk-metrics, .walk-summary .wk-results { margin-top: 0; }
+.wk-verification-results { display: grid; align-items: center; gap: 12px 32px; }
 @media (min-width: 901px) {
-  .walk-stage:has([data-step="match"]) .wk-ledger {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 32px;
-  }
+  .walk-stage .wk-ledger { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+  .walk-summary .wk-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wk-verification-results { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  .walk-stage { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .walk-stage:has([data-step="match"]) { grid-template-areas: "frame" "match" "evidence"; }
+  .walk-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "frame" "evidence" "detail"; gap: 16px; }
   .wk-verify { min-height: 0; }
 }
 @media (max-width: 620px) {

@@ -1,5 +1,5 @@
 import {createComparison} from "./comparison.js?v=20261204b";
-import {setupWalkthrough} from "./walkthrough.js?v=crew-layout1";
+import {setupWalkthrough} from "./walkthrough.js?v=crew-five-steps";
 
 const byId = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";

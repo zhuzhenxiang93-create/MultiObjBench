@@ -136,6 +136,7 @@ export function setupWalkthrough(root) {
   const stepsHost = q("#walk-steps"), playButton = q("#walk-play"), replayButton = q("#walk-replay");
   const promptHost = q("#walk-prompt"), metaHost = q("#walk-meta"), frameHost = q("#walk-frame"), stripHost = q("#walk-times");
   const frameNote = q("#walk-frame-note"), badge = q("#walk-badge"), title = q("#walk-title"), status = q("#walk-status");
+  const summary = q("#walk-summary");
   const panel = q("#walk-panel"), note = q("#walk-note"), live = q("#walk-live");
 
   const ex = EXAMPLE;
@@ -658,7 +659,7 @@ export function setupWalkthrough(root) {
         pill.append(h("span", undefined, metric.id), h("strong", undefined, metric.value), h("small", undefined, metric.text));
         pills.append(pill);
       });
-      panel.append(pills);
+      summary.append(pills);
       return "For the ground crew, SAM retained three person tracks. The prompt requests two, so presence passes and the count is off by one.";
     }
     const {group, tracks} = rows[local];
@@ -737,8 +738,6 @@ export function setupWalkthrough(root) {
     const legend = h("p", "wk-small wk-v-legend");
     legend.append(h("b", undefined, "predicate"), document.createTextNode(": is the property present? "), h("b", undefined, "binding"), document.createTextNode(": does it belong to the boxed object? Each is "),
       verdictPill("", P, false, 0), verdictPill("", F, false, 0), verdictPill("", U, false, 0), document.createTextNode(" and a requirement passes only if both pass."));
-    panel.append(legend);
-
     // Running results: a (attribute), b (action), e = a · b. They decide the eligible pairs of the next step.
     const table = h("table", "wk-table wk-results");
     const headRow = h("tr");
@@ -769,10 +768,10 @@ export function setupWalkthrough(root) {
       row.append(both);
       table.append(row);
     }
-    panel.append(table);
-    const foot = h("p", "wk-small");
-    foot.textContent = "Verdicts apply to the marked track across the clip.";
-    panel.append(foot);
+    table.setAttribute("aria-label", "Verification results by track");
+    const results = h("div", "wk-verification-results");
+    results.append(table, legend);
+    summary.append(results);
 
     const check = current.checks[currentCheck];
     const req = requirement(check);
@@ -889,6 +888,7 @@ export function setupWalkthrough(root) {
     badge.textContent = `Step ${stepIndex + 1} of ${STEPS.length} · ${step.name}`;
     title.textContent = step.title;
     panel.replaceChildren();
+    summary.replaceChildren();
     panel.dataset.step = step.id;
 
     // Everything the left column shows follows from how far the run has come.

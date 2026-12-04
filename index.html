@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=crew-match-strip">
-  <script src="app.js?v=crew-layout1" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=crew-five-steps">
+  <script src="app.js?v=crew-five-steps" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -202,12 +202,10 @@
           <blockquote class="walk-prompt" id="walk-prompt"></blockquote>
           <ol class="walk-steps" id="walk-steps" aria-label="Evaluation steps; select a step to jump to it"></ol>
           <div class="walk-stage">
-            <div class="walk-left">
-              <div class="walk-frame" id="walk-frame"></div>
-              <div class="walk-evidence">
-                <div class="walk-times" id="walk-times" role="group" aria-label="Choose a sampled frame"></div>
-                <p class="walk-frame-note" id="walk-frame-note"></p>
-              </div>
+            <div class="walk-frame" id="walk-frame"></div>
+            <div class="walk-evidence">
+              <div class="walk-times" id="walk-times" role="group" aria-label="Choose a sampled frame"></div>
+              <p class="walk-frame-note" id="walk-frame-note"></p>
             </div>
             <div class="walk-right">
               <p class="walk-badge" id="walk-badge"></p>
@@ -215,6 +213,7 @@
               <p class="walk-status" id="walk-status"></p>
               <div class="walk-panel" id="walk-panel"></div>
             </div>
+            <div class="walk-summary" id="walk-summary"></div>
           </div>
           <p class="sr-only" aria-live="polite" id="walk-live"></p>
           <div class="walk-note" id="walk-note"></div>
