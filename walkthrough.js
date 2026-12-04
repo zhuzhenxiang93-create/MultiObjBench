@@ -145,6 +145,7 @@ export function setupWalkthrough(root) {
   for (const step of STEPS) for (let i = 0; i < BEATS[step.id]; i++) beats.push({step: step.id, local: i});
   const firstVerifyBeat = beats.findIndex(b => b.step === "verify");
   let browsingVerify = false;
+  let previewTick = null;
   let beat = 0;
   let shown = -1;        // beat of the previous render
   let playing = false;
@@ -216,6 +217,7 @@ export function setupWalkthrough(root) {
     if (on) {
       started = true;
       browsingVerify = false;
+      previewTick = null;
       render();
       schedule();
     }
@@ -232,6 +234,7 @@ export function setupWalkthrough(root) {
   }
   function go(index, browseVerify = false) {
     browsingVerify = browseVerify;
+    previewTick = null;
     beat = Math.max(0, Math.min(beats.length - 1, index));
     render();
     if (playing) schedule();
@@ -375,18 +378,21 @@ export function setupWalkthrough(root) {
   function selectFrame(index) {
     pauseForReading();
     const current = beats[beat];
-    if (current.step === "verify") {
-      const {track} = verification[current.local];
-      renderFrame(index, {focus: track.id});
-      renderStrip(ex.frames.length - 1, true, index);
+    if (current.step === "parse" || current.step === "track") {
+      go(firstFrameBeat + index);
+      return;
+    }
+
+    previewTick = index;
+    const track = current.step === "verify" ? verification[current.local].track : null;
+    renderFrame(index, {focus: track?.id});
+    renderStrip(ex.frames.length - 1, true, index);
+    if (track) {
       for (const button of panel.querySelectorAll(".wk-crops button[data-tick]")) {
         button.setAttribute("aria-pressed", String(Number(button.dataset.tick) === index));
       }
-      const frame = ex.frames[index];
-      live.textContent = `Verify. ${track.id}, ${frame.t}. ${frameNote.textContent}`;
-      return;
     }
-    go(firstFrameBeat + index);
+    live.textContent = [current.step, track?.id, ex.frames[index].t, frameNote.textContent].filter(Boolean).join(". ");
   }
   const thumbs = ex.frames.map((frame) => {
     const thumb = h("button", "wk-thumb");
@@ -969,8 +975,8 @@ export function setupWalkthrough(root) {
       phrase.classList.toggle("now", step.id === "parse" && g === local);
     });
     const verificationStep = step.id === "verify" ? verification[local] : null;
-    const evidenceTick = verificationStep?.track.crops[verificationStep.index === 0 ? 0 : 1]?.tick ?? frameIndex;
-    const arrivals = renderStrip(state.tick, state.filtered, verificationStep ? evidenceTick : state.tick);
+    const evidenceTick = previewTick ?? verificationStep?.track.crops[verificationStep.index === 0 ? 0 : 1]?.tick ?? frameIndex;
+    const arrivals = renderStrip(state.tick, state.filtered, previewTick ?? (verificationStep ? evidenceTick : state.tick));
     renderLedger(state, arrivals);
 
     let sentence = "";
@@ -981,14 +987,14 @@ export function setupWalkthrough(root) {
       renderFrame(frameIndex);
       sentence = panelTrack(local, state);
     } else if (step.id === "count") {
-      renderFrame(last);
+      renderFrame(previewTick ?? last);
       sentence = panelCount(local);
     } else if (step.id === "verify") {
       const result = panelVerify(local, state, evidenceTick);
       sentence = result.sentence;
       renderFrame(evidenceTick, {focus: result.focus.id});
     } else {
-      renderFrame(last);
+      renderFrame(previewTick ?? last);
       sentence = panelMatch(local);
     }
     status.textContent = sentence;
