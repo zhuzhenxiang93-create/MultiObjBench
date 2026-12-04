@@ -5,135 +5,380 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="An instance-level benchmark for counting and binding objects in text-to-video generation.">
+  <meta name="color-scheme" content="light dark">
   <title>MultiObjBench · Instance-Level Multi-Object Benchmark</title>
   <link rel="icon" href="assets/mark.png" type="image/png">
-  <link rel="stylesheet" href="assets/template/bulma.min.css">
-  <link rel="stylesheet" href="assets/template/index.css">
-  <link rel="stylesheet" href="style.css?v=929cef47">
-  <script src="app.js?v=5e06dd34" type="module"></script>
+  <script>
+    try {
+      var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("mob-theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261204b">
+  <script src="app.js?v=20261204b" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top"><img src="assets/mark.png" alt="" width="22" height="22"><span>MultiObjBench</span></a>
+      <nav class="topnav" aria-label="Page sections">
+        <a href="#findings">Findings</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Benchmark</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#examples">Gallery</a>
+        <a href="#scored-examples">Scored examples</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
   <main id="main">
-    <section class="hero publication-header" id="top" aria-labelledby="title">
-      <div class="hero-body">
-        <div class="wrap has-text-centered">
-          <h1 class="title is-1 publication-title" id="title">MultiObjBench: <span>Instance-Level</span> Multi-Object Benchmark for <span>Text-to-Video</span> Generation</h1>
-          <div class="publication-links" aria-label="Project resources">
-            <span class="link-block"><a class="button is-normal is-rounded is-dark" href="documents/paper.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a></span>
-            <span class="link-block"><a class="button is-normal is-rounded is-dark resource-pending" data-resource="github" aria-disabled="true">GitHub Code · Coming soon</a></span>
-            <span class="link-block"><a class="button is-normal is-rounded is-dark resource-pending" data-resource="dataset" aria-disabled="true">Hugging Face Dataset · Coming soon</a></span>
-            <span class="link-block"><a class="button is-normal is-rounded is-dark" href="data/leaderboard.json" download>Scores <span aria-hidden="true">↓</span></a></span>
-          </div>
-          <nav class="section-links" aria-label="Page sections">
-            <a href="#prompt-suite">Prompt suite</a>
-            <a href="#leaderboard">Leaderboard</a>
-            <a href="#model-profiles">Interactive radar</a>
-            <a href="#examples">Video examples</a>
-            <a href="#scored-examples">Scored examples</a>
-            <a href="#method">Evaluation method</a>
-          </nav>
-        </div>
-      </div>
-    </section>
-
-    <section class="hero teaser" aria-label="Why instance-level evaluation matters">
-      <div class="hero-body">
-        <div class="wrap">
-          <div class="research-grid">
-            <figure class="project-panel research-figure">
-              <a class="research-media" href="assets/figures/distinct-instances.webp?v=a5613993" target="_blank" rel="noopener" aria-label="Open the full-size snowmobile counting example">
-                <img src="assets/figures/distinct-instances.webp?v=a5613993" alt="Three annotated video frames and a timeline showing four distinct snowmobile tracks." width="1288" height="384" fetchpriority="high">
-              </a>
-              <figcaption><strong>Count across the whole clip.</strong> Each frame shown contains three snowmobiles, but four distinct ones appear over time.</figcaption>
-            </figure>
-            <figure class="project-panel research-figure">
-              <a class="research-media" href="assets/figures/instance-binding.webp?v=00589e0d" target="_blank" rel="noopener" aria-label="Open the full-size horse binding example">
-                <img src="assets/figures/instance-binding.webp?v=00589e0d" alt="Annotated frames distinguish a white horse from a black horse, with attribute and action judgments for each track." width="1288" height="384">
-              </a>
-              <figcaption><strong>Check attributes and actions on the same object.</strong> Only the black horse grazes, leaving the requested white grazing horse unfulfilled.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="project-section project-band publication-abstract" id="abstract" aria-labelledby="abstract-title">
+    <!-- Hero -->
+    <section class="hero" id="top" aria-labelledby="title">
       <div class="wrap">
-        <header class="section-header">
+        <p class="eyebrow">Benchmark · Text-to-video generation</p>
+        <h1 id="title">MultiObjBench</h1>
+        <p class="subtitle">Instance-Level Multi-Object Benchmark for Text-to-Video Generation</p>
+        <ul class="authors" aria-label="Authors">
+          <li><a href="https://github.com/zhuzhenxiang93-create" target="_blank" rel="noopener">Zhenxiang Zhu</a><sup>1</sup></li>
+          <li>Shangye Song<sup>1</sup></li>
+          <li><a href="https://shelsin.github.io/" target="_blank" rel="noopener">Xin Xie</a><sup>2</sup></li>
+          <li><a href="https://wangpichao.github.io/" target="_blank" rel="noopener">Pichao Wang</a><sup>3</sup></li>
+          <li><a href="https://donggong1.github.io" target="_blank" rel="noopener">Dong Gong</a><sup>2</sup></li>
+          <li><a href="https://zhangxinyu-xyz.github.io/" target="_blank" rel="noopener">Xinyu Zhang</a><sup>4,*</sup></li>
+        </ul>
+        <ul class="affiliations" aria-label="Affiliations">
+          <li><sup>1</sup>University of Auckland</li>
+          <li><sup>2</sup>University of New South Wales</li>
+          <li><sup>3</sup>NVIDIA</li>
+          <li><sup>4</sup>Monash University</li>
+        </ul>
+        <p class="corresponding"><sup>*</sup>Corresponding author</p>
+        <p class="lede">Do video generators produce the <em>requested number</em> of distinct objects, and does <em>each object</em> carry its own attributes and actions? MultiObjBench checks both, instance by instance, for prompts with 1 to 20 objects.</p>
+
+        <div class="actions" aria-label="Project resources">
+          <a class="btn btn-primary" href="documents/paper.pdf" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6.5 3h7.6L19 7.9V20a1 1 0 0 1-1 1H6.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h5M8.8 13h6.4M8.8 16.5h6.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Paper
+          </a>
+          <a class="btn is-pending" data-resource="github" data-label="Code" aria-disabled="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2.3a9.7 9.7 0 0 0-3.1 18.9c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.4-1.1-4.4-4.800 0-1.1.4-1.900 1-2.600-.1-.3-.4-1.300.1-2.600 0 0 .8-.3 2.700 1a9.300 9.300 0 0 1 4.900 0c1.900-1.300 2.700-1 2.700-1 .5 1.300.2 2.300.1 2.600.6.700 1 1.500 1 2.600 0 3.700-2.300 4.500-4.400 4.800.3.3.700.900.700 1.800v2.700c0 .3.200.6.700.5A9.700 9.700 0 0 0 12 2.300Z" fill="currentColor"/></svg>
+            <span class="btn-label">Code</span><small>soon</small>
+          </a>
+          <a class="btn is-pending" data-resource="dataset" data-label="Dataset" aria-disabled="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.500 6v6c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6M4.500 12v6c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3v-6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span class="btn-label">Dataset</span><small>soon</small>
+          </a>
+          <a class="btn" href="#leaderboard">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4.500 20V10.500M12 20V4M19.500 20v-6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Leaderboard
+          </a>
+          <a class="btn" href="#examples">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500" fill="none" stroke="currentColor" stroke-width="1.700"/><path d="m10.200 9.300 4.600 2.700-4.600 2.700Z" fill="currentColor"/></svg>
+            Gallery
+          </a>
+          <a class="btn" href="data/leaderboard.json" download>
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19.500h14" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Scores (JSON)
+          </a>
+        </div>
+
+        <figure class="teaser">
+          <div id="teaser-cmp" data-scene="20" data-file="media/N20_riverside_sports_complex_gallery.mp4" data-poster="media/N20_riverside_sports_complex_gallery.webp" data-label="Eleven generators on one prompt that requests twenty objects at a riverside sports complex"></div>
+          <figcaption><strong>One prompt, twenty requested objects, eleven generators.</strong> <span class="prompt-inline">“At a riverside sports complex, two white-clad tennis players run along the baseline while five orange-shirted joggers run beside the pond and a blue-jerseyed runner circles the track&nbsp;…”</span> <a href="#examples">More scenes ↓</a></figcaption>
+        </figure>
+
+        <dl class="stats" aria-label="Benchmark at a glance">
+          <div><dt>Prompts</dt><dd>650</dd></div>
+          <div><dt>Objects per prompt</dt><dd>1–20</dd></div>
+          <div><dt>Prompts with &gt; 10 objects</dt><dd>320</dd></div>
+          <div><dt>Object categories</dt><dd>621</dd></div>
+          <div><dt>Scene types</dt><dd>24</dd></div>
+          <div><dt>Generators evaluated</dt><dd>11</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- TL;DR -->
+    <section class="section" id="findings" aria-labelledby="findings-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker">TL;DR</p>
+          <h2 id="findings-title">Models draw the right things, but not the right number of them</h2>
+          <p>Three findings from evaluating 9 open-weight and 2 commercial text-to-video generators.</p>
+        </header>
+        <div class="finding-grid">
+          <article class="finding">
+            <p class="finding-tag">Finding 1</p>
+            <p class="finding-figure"><span>89.05%</span><i>vs</i><span>18.31%</span></p>
+            <h3>Categories appear, counts are missed</h3>
+            <p>Category Presence reaches 89.05% (Veo 3.1 Fast). Yet even the best model, Seedance 2.5, gets the count right for every category in only 18.31% of videos.</p>
+          </article>
+          <article class="finding">
+            <p class="finding-tag">Finding 2</p>
+            <p class="finding-figure"><span>−22.5</span><i>to</i><span>−44.0</span><small>points</small></p>
+            <h3>More objects, worse counting</h3>
+            <p>Every model counts less accurately at 16–20 than at 1–5 requested objects (12.40–36.56% vs. 38.13–71.56%), and loses the most between 1–5 and 6–10.</p>
+          </article>
+          <article class="finding">
+            <p class="finding-tag">Finding 3</p>
+            <p class="finding-figure"><span>11</span><i>of</i><span>11</span><small>models</small></p>
+            <h3>Binding on one instance is harder</h3>
+            <p>Joint fulfillment, which needs the attribute <em>and</em> the action on the same object, is lower than attribute or action fulfillment in every model.</p>
+          </article>
+        </div>
+        <p class="aside">Counting and fulfillment are also led by different models: Seedance 2.5 leads counting, Veo 3.1 Fast leads fulfillment. The counting unit matters too. Seedance 2.5 ranks first by distinct-instance counts but fifth by per-frame counts.</p>
+      </div>
+    </section>
+
+    <!-- Why -->
+    <section class="section band" id="motivation" aria-labelledby="motivation-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker">Motivation</p>
+          <h2 id="motivation-title">Why evaluate at the level of instances?</h2>
+          <p>Whole-video judgments and per-frame counts cannot tell instances apart, so a video that breaks the prompt can still score well.</p>
+        </header>
+        <div class="grid-2">
+          <figure class="fig-card">
+            <a class="plate" href="assets/figures/distinct-instances.webp?v=a5613993" target="_blank" rel="noopener" aria-label="Open the full-size snowmobile counting example">
+              <img src="assets/figures/distinct-instances.webp?v=a5613993" alt="Three annotated video frames and a timeline showing four distinct snowmobile tracks." width="1288" height="384" loading="lazy">
+            </a>
+            <figcaption><strong>Count across the whole clip.</strong> Each frame shown contains three snowmobiles, so a per-frame count matches the request. But four distinct ones appear over time.</figcaption>
+          </figure>
+          <figure class="fig-card">
+            <a class="plate" href="assets/figures/instance-binding.webp?v=00589e0d" target="_blank" rel="noopener" aria-label="Open the full-size horse binding example">
+              <img src="assets/figures/instance-binding.webp?v=00589e0d" alt="Annotated frames distinguish a white horse from a black horse, with attribute and action judgments for each track." width="1288" height="384" loading="lazy">
+            </a>
+            <figcaption><strong>Check attributes and actions on the same object.</strong> Only the black horse grazes, so the requested white grazing horse is unfulfilled, although “white” and “grazing” both appear.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section class="section" id="abstract" aria-labelledby="abstract-title">
+      <div class="wrap narrow">
+        <header class="section-head">
+          <p class="kicker">Paper</p>
           <h2 id="abstract-title">Abstract</h2>
         </header>
-        <div class="content section-copy">
-          <p>Text-to-video (T2V) models generate clips with high visual quality, but when a prompt asks for several objects, they often fail to produce the requested number of distinct instances or to give each instance its own attributes and actions. Existing T2V counting and compositional benchmarks judge these requirements on the whole video or frame by frame, and they rarely request more than ten objects. We present MultiObjBench, a benchmark that evaluates multi-object generation at the level of instances. MultiObjBench contains 650 prompts that cover every total from 1 to 20 objects and span 621 object categories in 24 types of real-world settings.</p>
+        <div class="prose">
+          <p>Text-to-video (T2V) models generate clips with high visual quality, but when a prompt asks for several objects, they often fail to produce the requested number of distinct instances or to give each instance its own attributes and actions. Existing T2V counting and compositional benchmarks judge these requirements on the whole video or frame by frame, and they rarely request more than ten objects. We present <strong>MultiObjBench</strong>, a benchmark that evaluates multi-object generation at the level of instances. MultiObjBench contains 650 prompts that cover every total from 1 to 20 objects and span 621 object categories in 24 types of real-world settings.</p>
           <p>Its evaluation works at three levels: i) category presence checks whether every requested category appears, ii) instance counting checks whether each category has the requested number of distinct instances over the clip, and iii) instance fulfillment checks whether each requested instance carries its own attributes and actions. It tracks each requested category, verifies each track with a multimodal large language model, and matches requested instances to tracks one to one.</p>
           <p>We evaluate 11 open-weight and commercial T2V generators. We find that they usually generate the requested categories but often miss the requested counts, and count accuracy falls by 22.5 to 44.0 points from 1–5 to 16–20 requested objects. Instance fulfillment is also limited: joint fulfillment, which requires one object to carry both its requested attribute and its requested action, is lower than attribute or action fulfillment in every model. We will release the prompts with their per-instance annotations and the evaluation code.</p>
         </div>
       </div>
     </section>
 
-    <section class="project-section" id="prompt-suite" aria-labelledby="prompt-suite-title">
+    <!-- Benchmark overview -->
+    <section class="section band" id="method" aria-labelledby="method-title">
       <div class="wrap">
-        <header class="section-header">
-          <h2 id="prompt-suite-title">Prompt Suite</h2>
+        <header class="section-head">
+          <p class="kicker">Benchmark</p>
+          <h2 id="method-title">How MultiObjBench evaluates a video</h2>
+          <p>Track distinct instances across the clip, then verify which requested instances they fulfill. Watch one video from the paper's overview example go through the five steps.</p>
         </header>
-        <div class="research-grid prompt-figures">
-          <figure class="project-panel research-figure">
-            <a class="research-media" href="assets/figures/prompt-coverage.webp?v=d4033e42" target="_blank" rel="noopener" aria-label="Open the full-size prompt coverage figure">
-              <img src="assets/figures/prompt-coverage.webp?v=d4033e42" alt="Bar chart of prompt counts and heatmap of category counts for requested totals from 1 to 20 objects." width="1106" height="868" loading="lazy">
+
+        <div class="walk" id="walk" tabindex="-1">
+          <div class="walk-top">
+            <div class="walk-ex" id="walk-ex" role="radiogroup" aria-label="Example"></div>
+            <div class="walk-ctrl">
+              <button class="walk-btn primary" type="button" id="walk-play">Play</button>
+              <button class="walk-btn" type="button" id="walk-replay">Replay</button>
+            </div>
+          </div>
+          <ol class="walk-steps" id="walk-steps" aria-label="Evaluation steps; select a step to jump to it"></ol>
+          <div class="walk-stage">
+            <div class="walk-left">
+              <p class="walk-meta" id="walk-meta"></p>
+              <blockquote class="walk-prompt" id="walk-prompt"></blockquote>
+              <div class="walk-frame" id="walk-frame"></div>
+              <div class="walk-times" id="walk-times" aria-hidden="true"></div>
+              <p class="walk-frame-note" id="walk-frame-note"></p>
+            </div>
+            <div class="walk-right">
+              <p class="walk-badge" id="walk-badge"></p>
+              <h3 id="walk-title"></h3>
+              <p class="walk-status" id="walk-status"></p>
+              <div class="walk-panel" id="walk-panel"></div>
+            </div>
+          </div>
+          <p class="sr-only" aria-live="polite" id="walk-live"></p>
+          <p class="walk-note" id="walk-note"></p>
+        </div>
+
+        <h3 class="sub-head">The same pipeline as a figure</h3>
+        <figure class="fig-card fig-wide">
+          <div class="plate">
+            <div class="wide-scroll" tabindex="0" role="region" aria-label="Evaluation pipeline figure, scroll sideways on small screens">
+              <img class="wide-img" src="assets/evaluation-pipeline.webp" alt="Prompt annotation feeds per-category instance tracking and per-track verification. Slot–track matching produces the fulfillment metrics." loading="lazy" width="1900" height="503">
+            </div>
+          </div>
+          <figcaption><strong>Overview.</strong> (A) Each prompt is annotated as object groups, and every requested instance becomes a slot with its own requirements. (B) Instance tracking finds the tracks of each requested category, and three levels score them. (C) Each metric is averaged over videos and reported overall and per band of requested objects. Frames are from a generated video, and verdict marks are illustrative. <a href="assets/evaluation-pipeline.pdf" target="_blank" rel="noopener">Open full figure (PDF) ↗</a></figcaption>
+        </figure>
+
+        <div class="levels">
+          <article class="level">
+            <p class="level-tag">Level I</p>
+            <h3>Category presence</h3>
+            <p class="level-q">Does every requested category appear in the clip?</p>
+            <p>Separates an omitted category from a wrong count.</p>
+            <p class="chips"><span class="chip">CP</span></p>
+          </article>
+          <article class="level">
+            <p class="level-tag">Level II</p>
+            <h3>Instance counting</h3>
+            <p class="level-q">Does each category have the requested number of distinct instances over the clip?</p>
+            <p>Counts retained tracks, so an object that leaves and another that enters count as two.</p>
+            <p class="chips"><span class="chip">VCA</span><span class="chip">ACE</span><span class="chip">FCA</span></p>
+          </article>
+          <article class="level">
+            <p class="level-tag">Level III</p>
+            <h3>Instance fulfillment</h3>
+            <p class="level-q">Does each requested instance carry its own attributes and actions?</p>
+            <p>Per-track verification plus one-to-one matching, so one red car cannot fulfill a request for two.</p>
+            <p class="chips"><span class="chip">Attribute</span><span class="chip">Action</span><span class="chip">Joint</span></p>
+          </article>
+        </div>
+
+        <ol class="steps" role="list">
+          <li><h3>Parse the prompt</h3><p>Create one slot per requested instance, with its category, attributes and actions.</p></li>
+          <li><h3>Track each category</h3><p>SAM 3.1 tracks requested categories over 24 sampled frames. Retained tracks provide clip-level and per-frame counts.</p></li>
+          <li><h3>Verify each track</h3><p>Qwen3-VL checks whether each required attribute or action holds for the tracked object, including any specified direction.</p></li>
+          <li><h3>Match one to one</h3><p>Maximum bipartite matching assigns each track to at most one eligible slot. Joint requires both on the same track.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Prompt suite -->
+    <section class="section" id="prompt-suite" aria-labelledby="prompt-suite-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker">Prompt suite</p>
+          <h2 id="prompt-suite-title">650 prompts, spread evenly from 1 to 20 objects</h2>
+          <p>30 to 40 prompts at every total. In existing T2V benchmarks, at least 72% of the prompts that specify a count request at most five objects, compared with 25% here.</p>
+        </header>
+
+        <div class="composition" role="group" aria-label="Prompt composition">
+          <div class="comp-bar" aria-hidden="true">
+            <span style="--w:30" class="c1"></span><span style="--w:94" class="c2"></span><span style="--w:526" class="c3"></span>
+          </div>
+          <ul class="comp-legend">
+            <li><i class="c1"></i><b>30</b> request a single object</li>
+            <li><i class="c2"></i><b>94</b> request several instances of one category</li>
+            <li><i class="c3"></i><b>526</b> combine several categories <span class="muted">(352 of them repeat at least one category)</span></li>
+          </ul>
+          <p class="comp-note"><b>232</b> prompts give instances of the same category different attributes or actions, which tests instance specificity directly.</p>
+        </div>
+
+        <div class="grid-2">
+          <figure class="fig-card">
+            <a class="plate" href="assets/figures/prompt-coverage.webp?v=d4033e42" target="_blank" rel="noopener" aria-label="Open the full-size prompt coverage figure">
+              <img class="contain" src="assets/figures/prompt-coverage.webp?v=d4033e42" alt="Bar chart of prompt counts and heatmap of category counts for requested totals from 1 to 20 objects." width="1106" height="868" loading="lazy">
             </a>
             <figcaption><strong>Prompt coverage.</strong> The 650 prompts span every total from 1 to 20 objects. Of these, 320 request more than ten. The heatmap shows how many distinct categories the prompts request at each total.</figcaption>
           </figure>
-          <figure class="project-panel research-figure">
-            <a class="research-media" href="assets/figures/prompt-word-cloud.png" target="_blank" rel="noopener" aria-label="Open the full-size prompt word cloud">
-              <img src="assets/figures/prompt-word-cloud.png" alt="Word cloud of the 135 most frequent terms in the prompts, with more frequent terms shown in larger type." width="2126" height="1595" loading="lazy">
+          <figure class="fig-card">
+            <a class="plate" href="assets/figures/prompt-word-cloud.png" target="_blank" rel="noopener" aria-label="Open the full-size prompt word cloud">
+              <img class="contain" src="assets/figures/prompt-word-cloud.jpg" alt="Word cloud of the 135 most frequent terms in the prompts, with more frequent terms shown in larger type." width="1400" height="1050" loading="lazy">
             </a>
             <figcaption><strong>Prompt vocabulary.</strong> The word cloud shows the 135 most frequent terms across all 650 prompts after excluding common function words and number words. Larger words occur more often.</figcaption>
           </figure>
         </div>
+
+        <details class="disclosure" id="comparison">
+          <summary>Comparison with existing benchmarks</summary>
+          <div class="disclosure-body">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison with existing benchmarks">
+              <table class="compare-table">
+                <thead>
+                  <tr class="groups">
+                    <th rowspan="2" scope="col">Benchmark</th>
+                    <th colspan="4" scope="colgroup">Prompts</th>
+                    <th colspan="4" scope="colgroup">Evaluation</th>
+                    <th scope="colgroup">Reporting</th>
+                  </tr>
+                  <tr>
+                    <th scope="col">Max <i>N</i></th><th scope="col"><i>N</i> &gt; 10</th><th scope="col">Multi-cat.</th><th scope="col">Same-cat.</th>
+                    <th scope="col" class="left">Counting unit</th><th scope="col">Per-inst.</th><th scope="col">1:1</th><th scope="col">Joint</th>
+                    <th scope="col">By <i>N</i></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">T2V-CompBench</th><td>13</td><td>6</td><td class="y">✓</td><td class="p">◐</td><td class="left">per frame (detector)</td><td class="p">◐</td><td class="n">✗</td><td class="p">◐</td><td class="p">◐</td></tr>
+                  <tr><th scope="row">T2VCountBench</th><td>9</td><td>0</td><td class="n">✗</td><td class="n">✗</td><td class="left">human count</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td><td class="y">✓</td></tr>
+                  <tr><th scope="row">CountBench (NUMINA)</th><td>8</td><td>0</td><td class="y">✓</td><td class="n">✗</td><td class="left">per frame (detector)</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td><td class="y">✓</td></tr>
+                  <tr><th scope="row">EvalCrafter</th><td>20</td><td>1</td><td class="p">◐</td><td class="n">✗</td><td class="left">per frame (tracker)</td><td class="p">◐</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+                  <tr><th scope="row">ETVA</th><td>20</td><td>2</td><td class="y">✓</td><td class="p">◐</td><td class="left">MLLM answer</td><td class="p">◐</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+                  <tr><th scope="row">GenAI-Bench (video)</th><td>11</td><td>1</td><td class="y">✓</td><td class="p">◐</td><td class="left">MLLM score</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+                  <tr><th scope="row">Ref4D-VideoBench</th><td>8</td><td>0</td><td class="y">✓</td><td class="y">✓</td><td class="left">MLLM records</td><td class="p">◐</td><td class="p">◐</td><td class="p">◐</td><td class="n">✗</td></tr>
+                  <tr><th scope="row">MSVBench</th><td>–</td><td>–</td><td>–</td><td class="p">◐</td><td class="left">–</td><td class="y">✓</td><td class="p">◐</td><td class="n">✗</td><td class="n">✗</td></tr>
+                  <tr class="sep"><th scope="row">M³T2IBench <span class="muted">(image)</span></th><td>5</td><td>0</td><td class="y">✓</td><td class="y">✓</td><td class="left">detector</td><td class="y">✓</td><td class="y">✓</td><td class="p">◐</td><td class="p">◐</td></tr>
+                  <tr><th scope="row">ROICtrl-Bench <span class="muted">(image)</span></th><td>26–30†</td><td>80</td><td>–</td><td class="y">✓</td><td class="left">–†</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr>
+                  <tr class="ours sep"><th scope="row">MultiObjBench <span class="muted">(ours)</span></th><td>20</td><td>320</td><td class="y">✓</td><td class="y">✓</td><td class="left">distinct tracks + per frame</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note"><b>Max <i>N</i></b>: largest number of objects requested in one prompt. <b><i>N</i> &gt; 10</b>: prompts that request more than ten objects. <b>Multi-cat.</b>: counts for several categories in one prompt. <b>Same-cat.</b>: different requirements for instances of one category. <b>Per-inst.</b>: per-instance verification on a region or track. <b>1:1</b>: one-to-one matching of requested and generated instances. <b>Joint</b>: several requirements on the same localized instance. <b>By <i>N</i></b>: results by number of requested objects. ✓ yes; ◐ partly; ✗ no; – not applicable, not stated, or not verifiable. The two image benchmarks serve as reference. † An input layout gives the regions.</p>
+          </div>
+        </details>
       </div>
     </section>
 
-    <section class="project-section" id="leaderboard" aria-labelledby="leaderboard-title">
+    <!-- Leaderboard -->
+    <section class="section band" id="leaderboard" aria-labelledby="leaderboard-title">
       <div class="wrap">
-        <header class="section-header">
+        <header class="section-head">
+          <p class="kicker">Results</p>
           <h2 id="leaderboard-title">Leaderboard</h2>
           <p>Each score is a percentage averaged over common prompts, with one equally weighted video per prompt and model. Higher is better.</p>
         </header>
-        <div class="score-panel project-panel">
-          <div class="panel-toolbar leaderboard-controls">
-            <div class="metric-views" id="metric-views" role="group" aria-label="Metric views">
-              <button class="metric-view" type="button" data-view="all" aria-pressed="true" aria-controls="score-table">All metrics</button>
-              <button class="metric-view" type="button" data-view="counting" aria-pressed="false" aria-controls="score-table">Presence &amp; counting</button>
-              <button class="metric-view" type="button" data-view="fulfillment" aria-pressed="false" aria-controls="score-table">Fulfillment</button>
+
+        <div class="card board">
+          <div class="toolbar">
+            <div class="seg" id="metric-views" role="group" aria-label="Metric views">
+              <button type="button" data-view="all" aria-pressed="true">All metrics</button>
+              <button type="button" data-view="counting" aria-pressed="false">Presence &amp; counting</button>
+              <button type="button" data-view="fulfillment" aria-pressed="false">Fulfillment</button>
             </div>
-            <button class="button text-button" id="reset-sort" type="button" disabled>Restore paper order</button>
+            <div class="seg" id="group-views" role="group" aria-label="Model groups">
+              <button type="button" data-group="all" aria-pressed="true">All models</button>
+              <button type="button" data-group="Open-weight" aria-pressed="false">Open-weight</button>
+              <button type="button" data-group="Commercial" aria-pressed="false">Commercial</button>
+            </div>
+            <button class="link-button" id="reset-sort" type="button" disabled>Paper order</button>
           </div>
-          <p class="mobile-hint">Tap a metric to sort. Scroll sideways for wider views.</p>
           <div class="table-scroll" tabindex="0" role="region" aria-labelledby="leaderboard-title">
-            <table id="score-table" data-view="all">
+            <table id="score-table" class="score-table">
               <caption class="sr-only">MultiObjBench main results.</caption>
-              <colgroup><col class="model-col"></colgroup>
-              <colgroup data-metric-section="counting"><col></colgroup>
-              <colgroup data-metric-section="counting" span="3"></colgroup>
-              <colgroup data-metric-section="fulfillment" span="3"></colgroup>
-              <thead>
-                <tr class="metric-groups">
-                  <th scope="col" rowspan="2" class="model-heading">Model</th>
-                  <th scope="colgroup" colspan="1" data-metric-section="counting">Presence</th>
-                  <th scope="colgroup" colspan="3" data-metric-section="counting">Counting</th>
-                  <th scope="colgroup" colspan="3" data-metric-section="fulfillment">Fulfillment</th>
-                </tr>
-                <tr id="score-columns"></tr>
-              </thead>
+              <thead id="score-head"></thead>
               <tbody id="score-rows"></tbody>
             </table>
           </div>
-          <div class="table-key"><span><i class="best-sample" aria-hidden="true"></i> Column best</span><span><i class="open-sample" aria-hidden="true"></i> Open-weight best</span></div>
+          <div class="table-key">
+            <span><b class="k-best">00.00</b> Best in column</span>
+            <span><b class="k-second">00.00</b> Second best</span>
+            <span><i class="k-open" aria-hidden="true"></i> Best open-weight model</span>
+            <span class="key-hint">Click a column header to sort.</span>
+          </div>
         </div>
-        <p class="load-status" id="scores-status" role="status"></p>
-        <details class="metric-notes" id="metric-definitions">
+        <p class="status" id="scores-status" role="status"></p>
+
+        <details class="disclosure" id="metric-definitions">
           <summary>Metric guide</summary>
-          <div class="metric-guide-columns">
+          <div class="disclosure-body metric-guide">
             <section aria-labelledby="guide-counting-title">
               <h3 id="guide-counting-title">Presence &amp; counting</h3>
               <dl id="counting-definitions"></dl>
@@ -144,109 +389,148 @@
             </section>
           </div>
         </details>
-        <section class="result-analysis" id="model-profiles" aria-labelledby="model-profiles-title">
-          <header class="section-header">
-            <h3 id="model-profiles-title">Model profiles</h3>
-          </header>
-          <div class="project-panel" id="profile-comparison" hidden></div>
-        </section>
-        <section class="result-analysis" id="result-trends" aria-labelledby="result-trends-title">
-          <header class="section-header">
-            <h3 id="result-trends-title">Performance by object count</h3>
-          </header>
-          <img class="trend-legend" src="assets/figures/trend-legend.webp" alt="Shared legend for CogVideoX, HunyuanVideo, Wan2.2, SANA-Video, LTX-2.5, MiniMax-H3, LongLive, Cosmos, LingBot, Seedance 2.5 and Veo 3.1 Fast." width="1170" height="260" loading="lazy">
-          <div class="research-grid">
-            <figure class="project-panel research-figure">
-              <a class="research-media" href="assets/figures/count-accuracy-by-band.webp?v=bfa12c6d" target="_blank" rel="noopener" aria-label="Open the full-size count accuracy chart">
-                <img src="assets/figures/count-accuracy-by-band.webp?v=bfa12c6d" alt="Video count accuracy curves for eleven models across four requested-object bands." width="1127" height="847" loading="lazy">
-              </a>
-              <figcaption><strong>Video count accuracy.</strong> Across 650 shared prompts, all eleven models score lower at 16–20 objects than at 1–5.</figcaption>
-            </figure>
-            <figure class="project-panel research-figure">
-              <a class="research-media" href="assets/figures/joint-fulfillment-by-band.webp?v=a81a29d3" target="_blank" rel="noopener" aria-label="Open the full-size joint fulfillment chart">
-                <img src="assets/figures/joint-fulfillment-by-band.webp?v=a81a29d3" alt="Joint fulfillment curves for eleven models across four requested-object bands." width="1127" height="847" loading="lazy">
-              </a>
-              <figcaption><strong>Joint fulfillment.</strong> On 483 shared prompts that request both attributes and actions, a match must satisfy both on the same track.</figcaption>
-            </figure>
-          </div>
-          <p class="chart-note">Error bars show pointwise 95% prompt-bootstrap intervals. <a href="documents/paper.pdf#page=6" target="_blank" rel="noopener">View results in the paper</a></p>
-        </section>
       </div>
     </section>
 
-    <section class="project-section project-band video-section" id="examples" aria-labelledby="examples-title">
+    <!-- Analysis -->
+    <section class="section" id="analysis" aria-labelledby="analysis-title">
       <div class="wrap">
-        <header class="section-header">
-          <h2 id="examples-title">Video examples</h2>
+        <header class="section-head">
+          <p class="kicker">Analysis</p>
+          <h2 id="analysis-title">Model profiles and performance by object count</h2>
+          <p>Pick models to highlight. The selection applies to all three charts.</p>
         </header>
-        <div class="comparison project-panel">
-          <div class="panel-toolbar count-picker">
-            <div id="example-picker" class="example-picker" role="group" aria-label="Requested object count"></div>
-            <button class="button fullscreen-button" id="fullscreen-video" type="button" aria-controls="comparison-video" hidden>Fullscreen <span aria-hidden="true">⤢</span></button>
+
+        <div class="card explorer" id="model-profiles">
+          <div class="model-chips" id="model-chips" role="group" aria-label="Highlighted models"></div>
+          <div class="chart-grid">
+            <figure class="chart" id="result-trends">
+              <figcaption><strong>Video Count Accuracy</strong> by requested total <span class="muted">· 650 prompts</span></figcaption>
+              <div class="chart-body" id="chart-vca"></div>
+            </figure>
+            <figure class="chart">
+              <figcaption><strong>Joint fulfillment</strong> by requested total <span class="muted">· 483 prompts</span></figcaption>
+              <div class="chart-body" id="chart-joint"></div>
+            </figure>
+            <figure class="chart">
+              <figcaption><strong>Seven-metric profile</strong> <span class="muted">· each axis scaled from lowest to highest model score</span></figcaption>
+              <div class="chart-body" id="chart-radar"></div>
+            </figure>
           </div>
-          <article class="example" aria-label="Generator comparison">
-            <blockquote id="scene-prompt" class="scored-prompt"></blockquote>
-            <div class="player">
-              <video id="comparison-video" controls playsinline preload="none" width="4096" height="970" aria-label="Eleven model video comparison"></video>
-            </div>
-            <p class="load-status video-status" id="video-status" role="status"></p>
+          <p class="chart-note">Whiskers on highlighted lines show pointwise 95% prompt-bootstrap intervals. The trends across bands are descriptive, because prompt composition and scene content vary with the requested total. <a href="documents/paper.pdf#page=6" target="_blank" rel="noopener">View results in the paper ↗</a></p>
+        </div>
+        <p class="status" id="trends-status" role="status"></p>
+
+        <div class="insights">
+          <article>
+            <h3>Keeping many instances distinct is the next step for counting</h3>
+            <p>Count accuracy reaches 71.6% at 1–5 requested objects for Seedance 2.5 but stays below 40% beyond ten objects for every model.</p>
+          </article>
+          <article>
+            <h3>Binding may need instance-level control over time</h3>
+            <p>Joint fulfillment trails attribute and action fulfillment in every model, and actions trail attributes. A video generator must give each instance its own action over time.</p>
+          </article>
+          <article>
+            <h3>Separate scores show whether a model both counts and binds well</h3>
+            <p>VCA and joint fulfillment are correlated across models (Spearman ρ = 0.65) but have different leaders, so no current model does both best. A single alignment score would hide which ability a model lacks.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="project-section" id="scored-examples" aria-labelledby="scored-title">
+    <!-- Gallery -->
+    <section class="section band" id="examples" aria-labelledby="examples-title">
       <div class="wrap">
-        <header class="section-header">
-          <h2 id="scored-title">Scored video examples</h2>
+        <header class="section-head">
+          <p class="kicker">Qualitative gallery</p>
+          <h2 id="examples-title">Eleven generators, side by side</h2>
+          <p>One scene for every requested total from 1 to 20. All eleven models play in sync on the same prompt. Select a tile to enlarge it.</p>
         </header>
-        <div id="scored-case" tabindex="0" role="region" aria-label="Scored video carousel">
-          <div id="scored-intro"></div>
-          <div class="scored-stage">
-            <div id="scored-pair" class="scored-pair"></div>
-            <button id="scored-previous" class="scored-arrow" type="button" aria-label="Previous metric" aria-controls="scored-case"></button>
-            <button id="scored-next" class="scored-arrow" type="button" aria-label="Next metric" aria-controls="scored-case"></button>
+
+        <div class="card gallery">
+          <div class="toolbar">
+            <div class="seg" id="band-tabs" role="group" aria-label="Requested object count band"></div>
+            <div class="toolbar-right">
+              <button class="icon-button" id="example-prev" type="button" aria-label="Previous scene">←</button>
+              <button class="icon-button" id="example-next" type="button" aria-label="Next scene">→</button>
+            </div>
           </div>
+          <div class="scene-picker" id="example-picker" role="group" aria-label="Scene"></div>
+          <article class="example" aria-label="Generator comparison">
+            <div class="example-meta">
+              <span class="count-badge" id="scene-count"></span>
+              <div>
+                <h3 id="scene-name"></h3>
+                <p class="muted" id="scene-sub"></p>
+              </div>
+            </div>
+            <blockquote id="scene-prompt" class="prompt"></blockquote>
+            <div id="gallery-cmp"></div>
+            <p class="status" id="video-status" role="status"></p>
+          </article>
         </div>
-        <div class="scored-navigation" role="group" aria-label="Playback controls">
-          <span id="scored-position" role="status"></span>
-          <button id="scored-autoplay" type="button">Disable video autoplay</button>
-        </div>
-        <p class="load-status" id="scored-status" role="status"></p>
       </div>
     </section>
 
-    <section class="project-section method" id="method" aria-labelledby="method-title">
+    <!-- Scored examples -->
+    <section class="section" id="scored-examples" aria-labelledby="scored-title">
       <div class="wrap">
-        <header class="section-header">
-          <h2 id="method-title">How evaluation works</h2>
-          <p>Track distinct instances across the clip and verify which requested slots they fulfill.</p>
+        <header class="section-head">
+          <p class="kicker">Scored examples</p>
+          <h2 id="scored-title">What each metric rewards</h2>
+          <p>For each metric, two videos for the same prompt: one that scores higher and one that scores lower.</p>
         </header>
-        <figure class="method-figure project-panel">
-          <a class="figure-media" href="assets/evaluation-pipeline.pdf" target="_blank" rel="noopener" aria-label="Open the evaluation pipeline figure in a new tab">
-            <img src="assets/evaluation-pipeline.webp" alt="Prompt annotation feeds per-category instance tracking and per-track verification. Slot–track matching produces the fulfillment metrics." loading="lazy" width="1900" height="503">
-          </a>
-          <figcaption>Frames are from a generated video, and verdict marks are illustrative.</figcaption>
-        </figure>
-        <div class="section-actions">
-          <a class="button text-button" href="assets/evaluation-pipeline.pdf" target="_blank" rel="noopener">Open full figure <span aria-hidden="true">↗</span></a>
+        <div class="card scored">
+          <div class="toolbar">
+            <div class="seg" id="scored-tabs" role="tablist" aria-label="Metric"></div>
+          </div>
+          <div id="scored-case" role="tabpanel" tabindex="0">
+            <div id="scored-intro"></div>
+            <div id="scored-pair" class="scored-pair"></div>
+          </div>
         </div>
-        <ol class="method-steps" role="list">
-          <li><h3>Parse the prompt</h3><p>Create one slot per requested instance, with its category, attributes and actions.</p></li>
-          <li><h3>Track each category</h3><p>SAM 3.1 tracks requested categories over 24 sampled frames. Retained tracks provide clip-level and per-frame counts.</p></li>
-          <li><h3>Verify each track</h3><p>Qwen3-VL checks whether each required attribute or action holds for the tracked object, including any specified direction.</p></li>
-          <li><h3>Match one to one</h3><p>Maximum bipartite matching assigns each track to at most one eligible slot. Joint requires both on the same track.</p></li>
-        </ol>
+        <p class="status" id="scored-status" role="status"></p>
+      </div>
+    </section>
+
+    <!-- Limitations -->
+    <section class="section band" id="limitations" aria-labelledby="limitations-title">
+      <div class="wrap narrow">
+        <header class="section-head">
+          <p class="kicker">Caveats</p>
+          <h2 id="limitations-title">Limitations</h2>
+        </header>
+        <div class="prose">
+          <p>Automatic counts depend on the tracker. When SAM 3.1 misses objects or retains an extra track, the count is wrong but can still match the request. MultiObjBench also evaluates only short clips. Longer videos are likely harder for both generation and tracking, since objects must persist longer and an object that re-enters must be recognized as the same instance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX -->
+    <section class="section" id="bibtex" aria-labelledby="bibtex-title">
+      <div class="wrap narrow">
+        <header class="section-head">
+          <p class="kicker">Cite</p>
+          <h2 id="bibtex-title">BibTeX</h2>
+        </header>
+        <div class="code-block">
+          <button class="copy-button" id="copy-bibtex" type="button">Copy</button>
+<pre id="bibtex-code"><code>@misc{multiobjbench,
+  title  = {MultiObjBench: Instance-Level Multi-Object Benchmark for Text-to-Video Generation},
+  author = {Zhu, Zhenxiang and Song, Shangye and Xie, Xin and Wang, Pichao and Gong, Dong and Zhang, Xinyu},
+  year   = {2026}
+}</code></pre>
+        </div>
       </div>
     </section>
   </main>
+
   <footer class="footer">
     <div class="wrap">
-      <div class="content section-copy">
-        <p>Adapted from Eliahu Horwitz’s <a href="https://github.com/eliahuhorwitz/Academic-project-page-template/tree/original-version" target="_blank" rel="noopener">Academic Project Page Template</a>. The page layout has been adapted for MultiObjBench and the adapted template is licensed under <a rel="license noopener" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.</p>
-      </div>
+      <p><a href="#top">MultiObjBench</a> · <a href="documents/paper.pdf" target="_blank" rel="noopener">Paper</a> · <a href="data/leaderboard.json" download>Scores</a></p>
+      <p class="muted">Generated videos come from the text-to-video models listed in the leaderboard.</p>
     </div>
   </footer>
-  <noscript><p class="wrap">Enable JavaScript to view the interactive leaderboard and video selector.</p></noscript>
+  <noscript><p class="wrap">Enable JavaScript to view the interactive leaderboard, charts and video selector.</p></noscript>
 </body>
 </html>

@@ -1,0 +1,13 @@
+{
+  "note": "Tile rectangles [x, y, w, h] in video pixels for the composite gallery videos, measured from decoded frames of all 20 videos (non-white runs, then black-bar runs inside each tile over 6 frames). Black pillarbox/letterbox bars inside a tile are already cropped.",
+  "models": ["CogVideoX-5B", "HunyuanVideo-1.5", "Wan2.2", "SANA-Video 2.0", "LTX-2.5", "MiniMax-H3", "LongLive 2.0-5B", "Cosmos-Predict2.5-14B", "LingBot-MoE-30B-A3B", "Seedance 2.5", "Veo 3.1 Fast"],
+  "layouts": {
+    "A": {"width": 3968, "height": 898, "tile": [640, 360], "rows": [{"x": 24, "y": 8, "n": 6}, {"x": 352, "y": 456, "n": 5}], "step": 656, "edge": 0,
+          "insets": {"0": [50, 0, 50, 0], "3": [6, 0, 8, 0], "4": [20, 0, 20, 0], "5": [4, 0, 6, 0], "6": [0, 4, 0, 4], "7": [0, 4, 0, 4], "8": [8, 0, 8, 0]}},
+    "B1": {"width": 4096, "height": 970, "tile": [636, 356], "rows": [{"x": 64, "y": 8, "n": 6}, {"x": 397, "y": 484, "n": 5}], "step": 666, "edge": 1,
+          "insets": {"0": [48, 0, 48, 0], "3": [4, 0, 6, 0], "4": [18, 0, 18, 0], "5": [2, 0, 4, 0], "6": [0, 2, 0, 2], "7": [0, 2, 0, 2], "8": [6, 0, 5, 0]}},
+    "B2": {"width": 4096, "height": 970, "tile": [636, 356], "rows": [{"x": 64, "y": 10, "n": 6}, {"x": 397, "y": 486, "n": 5}], "step": 666, "edge": 1,
+          "insets": {"0": [48, 0, 48, 0], "3": [4, 0, 6, 0], "4": [18, 0, 18, 0], "5": [2, 0, 4, 0], "6": [0, 2, 0, 2], "7": [0, 2, 0, 2], "8": [6, 0, 5, 0]}}
+  },
+  "scenes": {"1": "A", "2": "A", "3": "B1", "4": "B1", "5": "A", "6": "A", "7": "B2", "8": "A", "9": "A", "10": "B2", "11": "B2", "12": "A", "13": "B2", "14": "A", "15": "B2", "16": "B1", "17": "A", "18": "A", "19": "A", "20": "B1"}
+}
