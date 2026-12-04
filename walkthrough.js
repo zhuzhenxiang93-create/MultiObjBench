@@ -44,7 +44,7 @@ const EXAMPLE = {
     [144, 2, 3, "airport_frame_6s.jpg", [.412, .243, .482, .523]],
   ].map(([sourceFrame, trucks, people, asset, box], tick) => ({
     src: A + (asset ?? `airport_f${String(sourceFrame).padStart(3, "0")}.jpg`),
-    seconds: sourceFrame / 24, t: (sourceFrame / 24).toFixed(2) + " s", tick,
+    t: (sourceFrame / 24).toFixed(2) + " s", tick,
     visible: [trucks, people], boxes: box ? [{track: "person 0", r: box}] : [],
   })),
   frameNote: "The three frames used in Fig. 2 show its box for person 0.",
@@ -231,16 +231,12 @@ export function setupWalkthrough(root) {
   function schedule() {
     clearTimeout(timer);
     if (!playing) return;
-    const {step, local} = beats[beat];
-    const index = local - TRACK.firstFrame;
-    const advancingFrame = step === "track" && index >= 0 && index + 1 < ex.frames.length;
-    const delayMs = advancingFrame ? 1000 * (ex.frames[index + 1].seconds - ex.frames[index].seconds) : BEAT_MS;
     timer = setTimeout(() => {
       if (beat >= beats.length - 1) { playing = false; updateControls(); return; }
       beat += 1;
       render();
       schedule();
-    }, delayMs);
+    }, BEAT_MS);
   }
   function go(index) {
     beat = Math.max(0, Math.min(beats.length - 1, index));
@@ -328,6 +324,7 @@ export function setupWalkthrough(root) {
   const at = (tick) => `${(tick + .5) / T_FRAMES * 100}%`;
   const thumbs = ex.frames.map((frame) => {
     const thumb = h("span", "wk-thumb");
+    thumb.style.left = at(frame.tick);
     thumb.title = frame.t;
     const img = h("img");
     img.alt = "";
@@ -352,12 +349,14 @@ export function setupWalkthrough(root) {
   lane.append(thumbRow, ticks, barRows, playhead);
   const stripHead = h("p", "wk-strip-head");
   stripHead.append(document.createTextNode(`${T_FRAMES} uniformly sampled frames `), h("span", "wk-illus", "track bars illustrative"));
-  stripHost.replaceChildren(stripHead, lane);
+  const viewport = h("div", "wk-strip-viewport");
+  viewport.append(lane);
+  stripHost.replaceChildren(stripHead, viewport);
   let lastTick = -1;
 
   function renderStrip(tick, filtered) {
     const sweep = Math.abs(tick - lastTick);
-    const duration = !motion() ? 0 : sweep > 6 ? 1100 : 200;
+    const duration = !motion() ? 0 : sweep > 6 ? 1100 : 420;
     lane.classList.toggle("live", tick >= 0);
     playhead.style.transitionDuration = `${duration}ms`;
     playhead.style.left = tick < 0 ? "0%" : at(tick);
@@ -365,6 +364,15 @@ export function setupWalkthrough(root) {
       thumb.classList.toggle("seen", tick >= ex.frames[i].tick);
       thumb.classList.toggle("on", tick === ex.frames[i].tick);
     });
+    if (tick !== lastTick) {
+      if (tick < 0) viewport.scrollLeft = 0;
+      else {
+        const current = thumbs[tick].getBoundingClientRect();
+        const bounds = viewport.getBoundingClientRect();
+        if (current.left < bounds.left) viewport.scrollLeft += current.left - bounds.left - 2;
+        else if (current.right > bounds.right) viewport.scrollLeft += current.right - bounds.right + 2;
+      }
+    }
     const arrivals = new Map(); // track id -> ms until the playhead reaches its first frame
     for (const {track, row, bar} of bars) {
       const seen = Math.max(0, Math.min(track.last, tick) - track.first + 1);
