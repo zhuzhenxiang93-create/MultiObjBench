@@ -4,11 +4,11 @@ import {frameBoxes, trackResults} from "./data/airport-tracks.js";
 const A = "assets/walkthrough/";
 const normalizedBox = ([x0, y0, x1, y1]) => [x0 / 720, y0 / 405, x1 / 720, y1 / 405];
 const TRACK_COLORS = {
-  "truck 0": "#165BB5",
-  "truck 1": "#AE4B00",
-  "person 0": "#A81864",
-  "person 1": "#007348",
-  "person 2": "#6840A9",
+  "truck 0": "#82BCF4",
+  "truck 1": "#F2C66D",
+  "person 0": "#76CFB5",
+  "person 1": "#EE998B",
+  "person 2": "#B6A4E7",
 };
 const T_FRAMES = 24, MIN_FRAMES = 2, MIN_SCORE = 0.7;
 const EASE = "cubic-bezier(.2, .7, .2, 1)";
