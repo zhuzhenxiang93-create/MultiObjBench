@@ -56,11 +56,12 @@ const EXAMPLE = {
 for (const track of EXAMPLE.tracks.filter(track => !track.spurious)) {
   track.crops = [track.first, track.last].map(tick => {
     const frame = EXAMPLE.frames[tick];
-    return {src: frame.src, t: frame.t, r: frame.boxes.find(box => box.track === track.id).r};
+    return {tick, src: frame.src, t: frame.t, r: frame.boxes.find(box => box.track === track.id).r};
   });
 }
 
 const retained = EXAMPLE.tracks.filter((track) => !track.spurious);
+const verification = retained.flatMap(track => track.checks.map((_, index) => ({track, index})));
 const passes = (check) => check.predicate === P && check.binding === P;
 const eligible = (track) => track.checks.every(passes); // e = a · b for a slot of the track's category
 const groupTracks = (g) => retained.filter((track) => track.group === g);
@@ -104,7 +105,7 @@ const BEATS = {
   parse: EXAMPLE.groups.length,
   track: TRACK.filter + 1,
   count: EXAMPLE.groups.length + 1,
-  verify: retained.reduce((n, track) => n + track.checks.length, 0),
+  verify: verification.length,
   match: MATCH.length * 2 + 1,
 };
 
@@ -142,6 +143,8 @@ export function setupWalkthrough(root) {
   const ex = EXAMPLE;
   const beats = [];
   for (const step of STEPS) for (let i = 0; i < BEATS[step.id]; i++) beats.push({step: step.id, local: i});
+  const firstVerifyBeat = beats.findIndex(b => b.step === "verify");
+  let browsingVerify = false;
   let beat = 0;
   let shown = -1;        // beat of the previous render
   let playing = false;
@@ -192,7 +195,9 @@ export function setupWalkthrough(root) {
     button.append(h("i", undefined, String(index + 1)), h("span", undefined, step.name), h("em"));
     button.addEventListener("click", () => {
       pauseForReading();
-      if (beats[beat].step !== step.id) go(beats.map((b) => b.step).lastIndexOf(step.id));
+      if (beats[beat].step === step.id) return;
+      if (step.id === "verify") go(firstVerifyBeat, true);
+      else go(beats.map((b) => b.step).lastIndexOf(step.id));
     });
     item.append(button);
     stepsHost.append(item);
@@ -208,8 +213,12 @@ export function setupWalkthrough(root) {
     playing = on;
     autoPaused = false;
     clearTimeout(timer);
-    if (on) started = true;
-    if (on) { render(); schedule(); }
+    if (on) {
+      started = true;
+      browsingVerify = false;
+      render();
+      schedule();
+    }
     updateControls();
   }
   function schedule() {
@@ -221,7 +230,8 @@ export function setupWalkthrough(root) {
       schedule();
     }, BEAT_MS);
   }
-  function go(index) {
+  function go(index, browseVerify = false) {
+    browsingVerify = browseVerify;
     beat = Math.max(0, Math.min(beats.length - 1, index));
     render();
     if (playing) schedule();
@@ -411,21 +421,22 @@ export function setupWalkthrough(root) {
   stripHost.replaceChildren(stripHead, strip);
   let lastTick = -1;
 
-  function renderStrip(tick, filtered) {
+  let lastDisplayedTick = -1;
+  function renderStrip(tick, filtered, displayedTick = tick) {
     const sweep = Math.abs(tick - lastTick);
     const duration = !motion() ? 0 : sweep > 6 ? 1100 : 420;
     lane.classList.toggle("live", tick >= 0);
     playhead.style.transitionDuration = `${duration}ms`;
-    playhead.style.left = tick < 0 ? "0%" : at(tick);
+    playhead.style.left = displayedTick < 0 ? "0%" : at(displayedTick);
     thumbs.forEach((thumb, i) => {
       thumb.classList.toggle("seen", tick >= ex.frames[i].tick);
-      thumb.classList.toggle("on", tick === i);
-      thumb.setAttribute("aria-pressed", String(tick === i));
+      thumb.classList.toggle("on", displayedTick === i);
+      thumb.setAttribute("aria-pressed", String(displayedTick === i));
     });
-    if (tick !== lastTick) {
-      if (tick < 0) viewport.scrollLeft = 0;
+    if (displayedTick !== lastDisplayedTick) {
+      if (displayedTick < 0) viewport.scrollLeft = 0;
       else {
-        const current = thumbs[tick].getBoundingClientRect();
+        const current = thumbs[displayedTick].getBoundingClientRect();
         const bounds = viewport.getBoundingClientRect();
         if (current.left < bounds.left) viewport.scrollLeft += current.left - bounds.left - 2;
         else if (current.right > bounds.right) viewport.scrollLeft += current.right - bounds.right + 2;
@@ -447,6 +458,7 @@ export function setupWalkthrough(root) {
       if (seen > 0 && !wasFound) arrivals.set(track.id, wait);
     }
     lastTick = tick;
+    lastDisplayedTick = displayedTick;
     return arrivals;
   }
 
@@ -503,8 +515,8 @@ export function setupWalkthrough(root) {
 
   /* ----- shared pieces of the panels ----- */
 
-  const chip = (track) => {
-    const node = h("span", "wk-track on");
+  const chip = (track, tag = "span") => {
+    const node = h(tag, "wk-track on");
     node.style.setProperty("--c", track.color);
     node.append(h("i"), document.createTextNode(track.id));
     return node;
@@ -515,9 +527,9 @@ export function setupWalkthrough(root) {
     node.title = track.id;
     return node;
   };
-  function cropBox(crop, color) {
+  function cropBox(crop, color, tag = "div") {
     const [x0, y0, x1, y1] = crop.r;
-    const box = h("div", "wk-cropbox");
+    const box = h(tag, "wk-cropbox");
     box.style.setProperty("--c", color);
     box.style.aspectRatio = String(((x1 - x0) * 16 / 9) / (y1 - y0)); // the frames are 16:9
     const img = h("img");
@@ -692,22 +704,32 @@ export function setupWalkthrough(root) {
     return delay(pill, wait);
   };
 
-  function panelVerify(local, state) {
-    let index = 0, current = null, currentCheck = 0;
-    for (const track of retained) {
-      for (let k = 0; k < track.checks.length; k++, index++) if (index === local) { current = track; currentCheck = k; }
-    }
+  function panelVerify(local, state, frameIndex) {
+    const {track: current, index} = verification[local];
+    const currentCheck = browsingVerify ? current.checks.length - 1 : index;
     const group = ex.groups[current.group];
     const requirement = (check) => check.kind === "attribute" ? group.attribute : group.action;
     const opening = currentCheck === 0;
 
-    const card = h("div", `wk-verify${opening && !canFly() ? " is-new" : ""}`);
+    const card = h("div", "wk-verify");
     card.style.setProperty("--c", current.color);
     const crops = h("div", "wk-crops");
     if (current.crops.length) {
       for (const crop of current.crops) {
         const figure = h("figure", "wk-crop");
-        figure.append(cropBox(crop, current.color), h("figcaption", undefined, crop.t));
+        const select = cropBox(crop, current.color, "button");
+        select.type = "button";
+        select.setAttribute("aria-label", `Show ${current.id} at ${crop.t}`);
+        select.setAttribute("aria-pressed", String(crop.tick === frameIndex));
+        select.addEventListener("click", () => {
+          pauseForReading();
+          renderFrame(crop.tick, {focus: current.id});
+          renderStrip(state.tick, state.filtered, crop.tick);
+          for (const button of crops.querySelectorAll("button")) {
+            button.setAttribute("aria-pressed", String(button === select));
+          }
+        });
+        figure.append(select, h("figcaption", undefined, crop.t));
         crops.append(figure);
       }
     } else {
@@ -723,9 +745,8 @@ export function setupWalkthrough(root) {
     const label = chip(current);
     head.append(label, document.createTextNode(` checked against the ${group.cat} requirements`));
     body.append(head);
-    if (opening && canFly()) flights.push([card, trackHome(current), 0]);
     current.checks.forEach((check, k) => {
-      const shownCheck = k <= currentCheck, fresh = k === currentCheck;
+      const shownCheck = k <= currentCheck, fresh = !browsingVerify && k === currentCheck;
       const row = h("div", `wk-check${shownCheck ? "" : " pending"}`);
       const top = h("div", "wk-check-top");
       top.append(h("span", "wk-kind", check.kind), h("span", "wk-req", requirement(check)));
@@ -767,14 +788,23 @@ export function setupWalkthrough(root) {
       const n = state.checked(track);
       const row = h("tr", track === current ? "now" : "");
       const name = h("td");
-      name.append(chip(track));
+      const select = chip(track, "button");
+      select.type = "button";
+      select.setAttribute("aria-label", `Inspect ${track.id}`);
+      select.setAttribute("aria-pressed", String(track === current));
+      select.addEventListener("click", () => {
+        pauseForReading();
+        go(firstVerifyBeat + verification.findIndex(item => item.track === track), true);
+        panel.querySelector('.wk-results button[aria-pressed="true"]').focus({preventScroll: true});
+      });
+      name.append(select);
       row.append(name);
       const wait = track === current ? (track.checks[currentCheck].times ? 1500 : 1100) + (opening ? 250 : 0) : 0;
       track.checks.forEach((check, k) => {
         const cell = h("td");
         if (k < n) {
           const m = mark(passes(check));
-          if (track === current && k === currentCheck) delay(m, wait).classList.add("pop");
+          if (!browsingVerify && track === current && k === currentCheck) delay(m, wait).classList.add("pop");
           cell.append(m);
         } else cell.append(h("span", "wk-dash", "·"));
         row.append(cell);
@@ -782,7 +812,7 @@ export function setupWalkthrough(root) {
       const both = h("td");
       if (n === track.checks.length) {
         const m = mark(eligible(track));
-        if (track === current) delay(m, wait + 200).classList.add("pop");
+        if (!browsingVerify && track === current) delay(m, wait + 200).classList.add("pop");
         both.append(m);
       } else both.append(h("span", "wk-dash", "·"));
       row.append(both);
@@ -792,6 +822,7 @@ export function setupWalkthrough(root) {
     panel.prepend(table);
     summary.append(legend);
 
+    if (browsingVerify) return {focus: current, sentence: "Select a track to inspect its verdicts, then select a crop to see that moment in the full frame."};
     const check = current.checks[currentCheck];
     const req = requirement(check);
     if (!passes(check)) return {focus: current, sentence: `${current.id}: Qwen returned ${check.predicate} for the predicate “${req}” and ${check.binding} for binding.`};
@@ -920,7 +951,7 @@ export function setupWalkthrough(root) {
       parsed: stepIndex > 0 ? ex.groups.length : local + 1,
       tick: stepIndex < 1 || (stepIndex === 1 && local < TRACK.firstFrame) ? -1 : ex.frames[frameIndex].tick,
       filtered: stepIndex > 1 || (stepIndex === 1 && local >= TRACK.filter),
-      checked: (track) => stepIndex > 3 ? track.checks.length : stepIndex < 3 ? 0 : Math.max(0, Math.min(track.checks.length, local - checkedAt.get(track) + 1)),
+      checked: (track) => browsingVerify || stepIndex > 3 ? track.checks.length : stepIndex < 3 ? 0 : Math.max(0, Math.min(track.checks.length, local - checkedAt.get(track) + 1)),
       matched: {},
     };
     if (step.id === "match") MATCH_ORDER.forEach((g, i) => { if (local >= i * 2 + 1) state.matched[g] = MATCH[g].matched; });
@@ -929,7 +960,9 @@ export function setupWalkthrough(root) {
       phrase.classList.toggle("on", g < state.parsed);
       phrase.classList.toggle("now", step.id === "parse" && g === local);
     });
-    const arrivals = renderStrip(state.tick, state.filtered);
+    const verificationStep = step.id === "verify" ? verification[local] : null;
+    const evidenceTick = verificationStep?.track.crops[verificationStep.index === 0 ? 0 : 1]?.tick ?? frameIndex;
+    const arrivals = renderStrip(state.tick, state.filtered, verificationStep ? evidenceTick : state.tick);
     renderLedger(state, arrivals);
 
     let sentence = "";
@@ -943,9 +976,9 @@ export function setupWalkthrough(root) {
       renderFrame(last);
       sentence = panelCount(local);
     } else if (step.id === "verify") {
-      const result = panelVerify(local, state);
+      const result = panelVerify(local, state, evidenceTick);
       sentence = result.sentence;
-      renderFrame(last, {focus: result.focus.id});
+      renderFrame(evidenceTick, {focus: result.focus.id});
     } else {
       renderFrame(last);
       sentence = panelMatch(local);
