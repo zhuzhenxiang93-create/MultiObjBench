@@ -741,7 +741,7 @@ export function setupWalkthrough(root) {
     // Running results: a (attribute), b (action), e = a · b. They decide the eligible pairs of the next step.
     const table = h("table", "wk-table wk-results");
     const headRow = h("tr");
-    headRow.append(h("th", undefined, "retained track"), h("th", undefined, "attribute  a"), h("th", undefined, "action  b"), h("th", undefined, "both  e = a · b"));
+    headRow.append(h("th", undefined, "Track"), h("th", undefined, "Attribute"), h("th", undefined, "Action"), h("th", undefined, "Joint"));
     table.append(headRow);
     for (const track of retained) {
       const n = state.checked(track);
@@ -769,9 +769,8 @@ export function setupWalkthrough(root) {
       table.append(row);
     }
     table.setAttribute("aria-label", "Verification results by track");
-    const results = h("div", "wk-verification-results");
-    results.append(table, legend);
-    summary.append(results);
+    panel.prepend(table);
+    summary.append(legend);
 
     const check = current.checks[currentCheck];
     const req = requirement(check);
