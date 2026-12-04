@@ -800,8 +800,26 @@ th[aria-sort] .sort-button, th[aria-sort] .sort-button .arrow { color: var(--acc
 .wk-graph.matched .wk-tracknode:not(.used) em { color: var(--text-3); }
 .walk-left, .walk-right { min-width: 0; }
 
+/* The final graph and its source frame share a row. The timeline spans both. */
+.walk-stage:has([data-step="match"]) {
+  grid-template-areas: "frame match" "evidence evidence";
+  row-gap: 12px;
+}
+.walk-stage:has([data-step="match"]) .walk-left { display: contents; }
+.walk-stage:has([data-step="match"]) .walk-frame { grid-area: frame; }
+.walk-stage:has([data-step="match"]) .walk-right { grid-area: match; }
+.walk-stage:has([data-step="match"]) .walk-evidence { grid-area: evidence; min-width: 0; }
+.walk-stage:has([data-step="match"]) .walk-times { margin-top: 0; }
+@media (min-width: 901px) {
+  .walk-stage:has([data-step="match"]) .wk-ledger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+  }
+}
 @media (max-width: 900px) {
   .walk-stage { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .walk-stage:has([data-step="match"]) { grid-template-areas: "frame" "match" "evidence"; }
   .wk-verify { min-height: 0; }
 }
 @media (max-width: 620px) {
