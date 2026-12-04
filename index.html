@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261204b">
+  <link rel="stylesheet" href="style.css?v=20261204j">
   <script src="app.js?v=20261204b" type="module"></script>
 </head>
 <body>
@@ -51,8 +51,8 @@
         <h1 id="title">MultiObjBench</h1>
         <p class="subtitle">Instance-Level Multi-Object Benchmark for Text-to-Video Generation</p>
         <ul class="authors" aria-label="Authors">
-          <li><a href="https://github.com/zhuzhenxiang93-create" target="_blank" rel="noopener">Zhenxiang Zhu</a><sup>1</sup></li>
-          <li>Shangye Song<sup>1</sup></li>
+          <li><a href="https://github.com/zhuzhenxiang93-create" target="_blank" rel="noopener">Zhenxiang Zhu</a><sup>1,†</sup></li>
+          <li>Shangye Song<sup>1,†</sup></li>
           <li><a href="https://shelsin.github.io/" target="_blank" rel="noopener">Xin Xie</a><sup>2</sup></li>
           <li><a href="https://wangpichao.github.io/" target="_blank" rel="noopener">Pichao Wang</a><sup>3</sup></li>
           <li><a href="https://donggong1.github.io" target="_blank" rel="noopener">Dong Gong</a><sup>2</sup></li>
@@ -64,7 +64,7 @@
           <li><sup>3</sup>NVIDIA</li>
           <li><sup>4</sup>Monash University</li>
         </ul>
-        <p class="corresponding"><sup>*</sup>Corresponding author</p>
+        <p class="corresponding"><span><sup>†</sup>Equal contribution</span><span><sup>*</sup>Corresponding author</span></p>
         <p class="lede">Do video generators produce the <em>requested number</em> of distinct objects, and does <em>each object</em> carry its own attributes and actions? MultiObjBench checks both, instance by instance, for prompts with 1 to 20 objects.</p>
 
         <div class="actions" aria-label="Project resources">
@@ -193,7 +193,6 @@
 
         <div class="walk" id="walk" tabindex="-1">
           <div class="walk-top">
-            <div class="walk-ex" id="walk-ex" role="radiogroup" aria-label="Example"></div>
             <div class="walk-ctrl">
               <button class="walk-btn primary" type="button" id="walk-play">Play</button>
               <button class="walk-btn" type="button" id="walk-replay">Replay</button>
@@ -216,7 +215,7 @@
             </div>
           </div>
           <p class="sr-only" aria-live="polite" id="walk-live"></p>
-          <p class="walk-note" id="walk-note"></p>
+          <div class="walk-note" id="walk-note"></div>
         </div>
 
         <h3 class="sub-head">The same pipeline as a figure</h3>
