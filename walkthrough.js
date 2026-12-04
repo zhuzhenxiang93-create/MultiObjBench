@@ -261,7 +261,6 @@ export function setupWalkthrough(root) {
   /* ----- left column: built once, updated per beat ----- */
 
   metaHost.textContent = ex.source;
-  frameNote.textContent = ex.frameNote;
   note.replaceChildren(...ex.note.map(([label, text]) => {
     const p = h("p");
     p.append(h("b", undefined, `${label}: `), document.createTextNode(text));
@@ -341,6 +340,9 @@ export function setupWalkthrough(root) {
       frameSrc = frame.src;
     }
     timeChip.textContent = frame.t;
+    frameNote.textContent = focus && !frame.boxes.some(box => box.track === focus)
+      ? `No SAM box for ${focus} at ${frame.t}.`
+      : ex.frameNote;
     const had = boxLayer.childElementCount > 0;
     boxLayer.replaceChildren();
     labelLayer.replaceChildren();
@@ -372,6 +374,18 @@ export function setupWalkthrough(root) {
   const firstFrameBeat = beats.findIndex(b => b.step === "track" && b.local === TRACK.firstFrame);
   function selectFrame(index) {
     pauseForReading();
+    const current = beats[beat];
+    if (current.step === "verify") {
+      const {track} = verification[current.local];
+      renderFrame(index, {focus: track.id});
+      renderStrip(ex.frames.length - 1, true, index);
+      for (const button of panel.querySelectorAll(".wk-crops button[data-tick]")) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.tick) === index));
+      }
+      const frame = ex.frames[index];
+      live.textContent = `Verify. ${track.id}, ${frame.t}. ${frameNote.textContent}`;
+      return;
+    }
     go(firstFrameBeat + index);
   }
   const thumbs = ex.frames.map((frame) => {
@@ -721,14 +735,8 @@ export function setupWalkthrough(root) {
         select.type = "button";
         select.setAttribute("aria-label", `Show ${current.id} at ${crop.t}`);
         select.setAttribute("aria-pressed", String(crop.tick === frameIndex));
-        select.addEventListener("click", () => {
-          pauseForReading();
-          renderFrame(crop.tick, {focus: current.id});
-          renderStrip(state.tick, state.filtered, crop.tick);
-          for (const button of crops.querySelectorAll("button")) {
-            button.setAttribute("aria-pressed", String(button === select));
-          }
-        });
+        select.dataset.tick = String(crop.tick);
+        select.addEventListener("click", () => selectFrame(crop.tick));
         figure.append(select, h("figcaption", undefined, crop.t));
         crops.append(figure);
       }
@@ -822,7 +830,7 @@ export function setupWalkthrough(root) {
     panel.prepend(table);
     summary.append(legend);
 
-    if (browsingVerify) return {focus: current, sentence: "Select a track to inspect its verdicts, then select a crop to see that moment in the full frame."};
+    if (browsingVerify) return {focus: current, sentence: "Select a track to inspect its verdicts. Choose a crop or any frame on the timeline to view that moment."};
     const check = current.checks[currentCheck];
     const req = requirement(check);
     if (!passes(check)) return {focus: current, sentence: `${current.id}: Qwen returned ${check.predicate} for the predicate “${req}” and ${check.binding} for binding.`};
