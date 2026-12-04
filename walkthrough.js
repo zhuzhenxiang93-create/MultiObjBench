@@ -4,8 +4,6 @@ import {frameBoxes, trackResults} from "./data/airport-tracks.js";
 const A = "assets/walkthrough/";
 const normalizedBox = ([x0, y0, x1, y1]) => [x0 / 720, y0 / 405, x1 / 720, y1 / 405];
 const TRACK_COLORS = {
-  "truck 0": "#82BCF4",
-  "truck 1": "#F2C66D",
   "person 0": "#76CFB5",
   "person 1": "#EE998B",
   "person 2": "#B6A4E7",
@@ -19,38 +17,40 @@ const GLYPH = {[P]: "✓", [F]: "✗", [U]: "?"};
 
 const SOURCE_FRAMES = [0, 6, 12, 18, 25, 31, 37, 43, 50, 56, 62, 68, 75, 81, 87, 93, 100, 106, 112, 118, 125, 131, 137, 144];
 
+const crewTracks = trackResults.filter(track => track.id.startsWith("person "));
+const crewIds = new Set(crewTracks.map(track => track.id));
+
 const EXAMPLE = {
   source: "Paper Fig. 2 · generated video",
   prompt: [
-    {t: "Outside a regional airport terminal, "},
-    {t: "two white fuel trucks move toward a gate", g: 0},
-    {t: " while "},
-    {t: "two orange-vested ground crew members walk", g: 1},
+    {t: "Outside a regional airport terminal, two white fuel trucks move toward a gate while "},
+    {t: "two orange-vested ground crew members walk", g: 0},
     {t: "."},
   ],
   groups: [
-    {cat: "fuel truck", short: "trucks", query: "truck", count: 2, attribute: "white", action: "moves", slot: "truck slot"},
     {cat: "ground crew", short: "crew", query: "person", count: 2, attribute: "orange vest", action: "walks", slot: "crew slot"},
   ],
-  totals: "4 slots in 2 categories",
+  totals: "2 requested crew members",
   frames: frameBoxes.map((observations, tick) => {
     const sourceFrame = SOURCE_FRAMES[tick];
     const anchors = {12: "airport_frame_0500ms.jpg", 18: "airport_frame_0750ms.jpg", 144: "airport_frame_6s.jpg"};
     const asset = anchors[sourceFrame] ?? `airport_f${String(sourceFrame).padStart(3, "0")}.jpg`;
-    const boxes = Object.entries(observations).map(([track, coordinates]) => ({track, r: normalizedBox(coordinates)}));
+    const boxes = Object.entries(observations)
+      .filter(([track]) => crewIds.has(track))
+      .map(([track, coordinates]) => ({track, r: normalizedBox(coordinates)}));
     return {
       src: A + asset, t: (sourceFrame / 24).toFixed(2) + " s", tick, boxes,
-      visible: ["truck", "person"].map(query => boxes.filter(box => box.track.startsWith(query)).length),
+      visible: [boxes.length],
     };
   }),
-  tracks: trackResults.map(track => ({
-    ...track, color: TRACK_COLORS[track.id] ?? "#737780",
+  tracks: crewTracks.map(track => ({
+    ...track, group: 0, color: TRACK_COLORS[track.id] ?? "#737780",
   })),
-  figureMatching: {1: [[0, 1], [1, 0]]},
+  figureMatching: {0: [[0, 1], [1, 0]]},
   frameNote: "Select a frame to pause. Press Play to continue.",
   note: [
     ["Tracking", "Boxes come from the archived SAM outputs for this clip. Each label gives the SAM query and track ID. The bars span the samples in which each track was visible."],
-    ["Verification", "Attribute and action verdicts come from Qwen for the same track. The truck action in this record is move. The two times shown for each action are the first and last cited evidence samples."],
+    ["Verification", "Attribute and action verdicts come from Qwen for the same track. The two times shown for each action are the first and last cited evidence samples."],
   ],
 };
 for (const track of EXAMPLE.tracks.filter(track => !track.spurious)) {
@@ -89,8 +89,6 @@ const MATCH = EXAMPLE.groups.map((group, g) => {
   for (let slot = 0; slot < group.count; slot++) tracks.forEach((track, t) => { if (eligible(track)) candidates.push([slot, t]); });
   return {group, tracks, candidates, matched: valid ? drawn : computed};
 });
-const FULFILLED = MATCH.reduce((n, m) => n + m.matched.length, 0);
-const SLOTS = EXAMPLE.groups.reduce((n, group) => n + group.count, 0);
 
 const STEPS = [
   {id: "parse", name: "Parse", title: "Parse the prompt into requested instances"},
@@ -101,7 +99,7 @@ const STEPS = [
 ];
 const BEAT_MS = 2300;
 const TRACK = {queries: 0, firstFrame: 1, candidates: EXAMPLE.frames.length + 1, filter: EXAMPLE.frames.length + 2};
-const MATCH_ORDER = [1, 0]; // crew first, as in the figure
+const MATCH_ORDER = MATCH.map((_, g) => g);
 const BEATS = {
   parse: EXAMPLE.groups.length,
   track: TRACK.filter + 1,
@@ -282,8 +280,8 @@ export function setupWalkthrough(root) {
       const {r, track} = visibleBoxes[i];
       const [left, top, right, bottom] = [r[0] * width, r[1] * height, r[2] * width, r[3] * height];
       const w = label.offsetWidth, h = label.offsetHeight;
-      // Prefer opposite corners for the two trucks and for the two adjacent crew members.
-      const xs = track === "truck 1" || track === "person 0"
+      // Prefer opposite corners for adjacent crew members.
+      const xs = track === "person 0"
         ? [right - w, left, right, left - w] : [left, right - w, left - w, right];
       const ys = track === "person 1"
         ? [bottom, bottom - h, top - h, top] : [top - h, top, bottom, bottom - h];
@@ -559,7 +557,7 @@ export function setupWalkthrough(root) {
       panel.append(wrap);
     }
     if (local === TRACK.queries) {
-      return "SAM 3.1 is queried once per category. Fine-grained categories map to broader queries: fuel truck is tracked as “truck” and ground crew as “person”.";
+      return "SAM 3.1 tracks the ground crew with the query “person”.";
     }
     if (local < TRACK.candidates) {
       const index = local - TRACK.firstFrame;
@@ -603,8 +601,7 @@ export function setupWalkthrough(root) {
     foot.textContent = "A tracker box can remain visible in a frame without an independent supporting detection.";
     panel.append(foot);
     if (!filtered) return `Tracking returns ${ex.tracks.length} candidate tracks. Short-lived and low-score detections have to be removed before anything is counted.`;
-    const dropped = ex.tracks.find((track) => track.spurious);
-    return `${dropped.id} has detection support in ${plural(dropped.frames, "frame")} with a mean score of ${dropped.score.toFixed(2)}, so it is dropped. ${ex.groups.map((group, g) => plural(groupTracks(g).length, `${group.query} track`)).join(" and ")} are retained.`;
+    return `All ${retained.length} person tracks meet the retention criteria.`;
   }
 
   function panelCount(local) {
@@ -657,7 +654,7 @@ export function setupWalkthrough(root) {
         pills.append(pill);
       });
       panel.append(pills);
-      return "Category Presence asks whether each category has a retained track. Video Count Accuracy asks whether the number of distinct tracks equals the request.";
+      return "For the ground crew, SAM retained three person tracks. The prompt requests two, so presence passes and the count is off by one.";
     }
     const {group, tracks} = rows[local];
     return `${group.cat}: ${plural(tracks.length, "retained track")}, ${group.count} requested. ${tracks.length === group.count ? "The count is exact." : "The category is present, but the count is wrong."}`;
@@ -851,8 +848,7 @@ export function setupWalkthrough(root) {
     panel.append(legend);
 
     const pills = h("div", "wk-metrics wk-joint");
-    const rows = [...MATCH_ORDER.map((g, i) => [`Joint · ${ex.groups[g].short}`, `${MATCH[g].matched.length} / ${ex.groups[g].count}`, finished || i < active || (i === active && local % 2 === 1), !finished && i === active && local % 2 === 1]),
-      ["Joint · video", `${FULFILLED} / ${SLOTS}`, finished, finished]];
+    const rows = MATCH_ORDER.map((g, i) => [`Joint · ${ex.groups[g].short}`, `${MATCH[g].matched.length} / ${ex.groups[g].count}`, finished || i < active || (i === active && local % 2 === 1), !finished && i === active && local % 2 === 1]);
     rows.forEach(([name, value, known, fresh], i) => {
       const pill = h("div", `wk-metric${known ? "" : " pending"}${i === rows.length - 1 ? " total" : ""}${fresh ? " pop" : ""}`);
       delay(pill, finished ? 250 : 1000);
@@ -861,7 +857,7 @@ export function setupWalkthrough(root) {
     });
     panel.append(pills);
 
-    if (finished) return `Joint fulfillment is the share of slots matched to a track that passes both its attribute and its action. Here ${FULFILLED} of the ${SLOTS} slots are fulfilled.`;
+    if (finished) return `Joint fulfillment is the share of slots matched to a track that passes both its attribute and its action. Both requested crew members are matched. The third person track is unused.`;
     const match = MATCH[MATCH_ORDER[active]];
     const names = match.tracks.filter(eligible).map((track) => track.id);
     if (local % 2 === 0) {
