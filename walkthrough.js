@@ -267,7 +267,9 @@ export function setupWalkthrough(root) {
   const boxLayer = h("div", "wk-boxes");
   const labelLayer = h("div", "wk-box-labels");
   const timeChip = h("span", "wk-time");
-  frameHost.append(...layers, boxLayer, labelLayer, timeChip);
+  const scene = h("div", "walk-frame-scene");
+  scene.append(...layers, boxLayer, labelLayer, timeChip);
+  frameHost.append(scene);
   for (const frame of ex.frames) { const preload = new Image(); preload.src = frame.src; }
 
   // Place labels in frame coordinates so later boxes and their animations cannot cover the text.
