@@ -95,7 +95,7 @@ const STEPS = [
   {id: "parse", name: "Parse", title: "Parse the prompt into requested instances"},
   {id: "track", name: "Track", title: "Track each requested category"},
   {id: "count", name: "Count", title: "Count distinct tracks per category"},
-  {id: "verify", name: "Verify", title: "Verify every track against every requirement"},
+  {id: "verify", name: "Verify", title: "Check both requirements on the same track"},
   {id: "match", name: "Match", title: "Match slots to tracks one to one"},
 ];
 const BEAT_MS = 2300;
@@ -755,10 +755,6 @@ export function setupWalkthrough(root) {
       crops.append(figure);
     }
     const body = h("div", "wk-verify-body");
-    const head = h("p", "wk-verify-head");
-    const label = chip(current);
-    head.append(label, document.createTextNode(` checked against the ${group.cat} requirements`));
-    body.append(head);
     current.checks.forEach((check, k) => {
       const shownCheck = k <= currentCheck, fresh = !browsingVerify && k === currentCheck;
       const row = h("div", `wk-check${shownCheck ? "" : " pending"}`);
@@ -777,7 +773,7 @@ export function setupWalkthrough(root) {
       const verdicts = h("div", "wk-verdicts");
       if (shownCheck) {
         const result = h("span", `wk-verdict ${passes(check) ? "ok" : "no"}${fresh ? " is-new" : ""}`);
-        result.append(mark(passes(check)), document.createTextNode(passes(check) ? " requirement passes" : " requirement fails"));
+        result.append(mark(passes(check)), document.createTextNode(passes(check) ? " Pass" : " No pass"));
         verdicts.append(verdictPill("predicate", check.predicate, fresh, lead), verdictPill("binding", check.binding, fresh, lead + 340), delay(result, lead + 720));
         row.append(verdicts);
         if (check.why) row.append(delay(h("p", `wk-why${fresh ? " is-new" : ""}`, check.why), lead + 720));
@@ -788,20 +784,14 @@ export function setupWalkthrough(root) {
       body.append(row);
     });
     card.append(crops, body);
-    panel.append(card);
 
     const legend = h("p", "wk-small wk-v-legend");
     legend.append(h("b", undefined, "predicate"), document.createTextNode(": is the property present? "), h("b", undefined, "binding"), document.createTextNode(": does it belong to the boxed object? Each is "),
       verdictPill("", P, false, 0), verdictPill("", F, false, 0), verdictPill("", U, false, 0), document.createTextNode(" and a requirement passes only if both pass."));
-    // Running results: a (attribute), b (action), e = a · b. They decide the eligible pairs of the next step.
-    const table = h("table", "wk-table wk-results");
-    const headRow = h("tr");
-    headRow.append(h("th", undefined, "Track"), h("th", undefined, "Attribute"), h("th", undefined, "Action"), h("th", undefined, "Joint"));
-    table.append(headRow);
+    const picker = h("div", "wk-track-picker");
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "Inspect a track");
     for (const track of retained) {
-      const n = state.checked(track);
-      const row = h("tr", track === current ? "now" : "");
-      const name = h("td");
       const select = chip(track, "button");
       select.type = "button";
       select.setAttribute("aria-label", `Inspect ${track.id}`);
@@ -809,34 +799,22 @@ export function setupWalkthrough(root) {
       select.addEventListener("click", () => {
         pauseForReading();
         go(firstVerifyBeat + verification.findIndex(item => item.track === track), true);
-        panel.querySelector('.wk-results button[aria-pressed="true"]').focus({preventScroll: true});
+        panel.querySelector('.wk-track-picker [aria-pressed="true"]').focus({preventScroll: true});
       });
-      name.append(select);
-      row.append(name);
-      const wait = track === current ? (track.checks[currentCheck].times ? 1500 : 1100) + (opening ? 250 : 0) : 0;
-      track.checks.forEach((check, k) => {
-        const cell = h("td");
-        if (k < n) {
-          const m = mark(passes(check));
-          if (!browsingVerify && track === current && k === currentCheck) delay(m, wait).classList.add("pop");
-          cell.append(m);
-        } else cell.append(h("span", "wk-dash", "·"));
-        row.append(cell);
-      });
-      const both = h("td");
-      if (n === track.checks.length) {
-        const m = mark(eligible(track));
-        if (!browsingVerify && track === current) delay(m, wait + 200).classList.add("pop");
-        both.append(m);
-      } else both.append(h("span", "wk-dash", "·"));
-      row.append(both);
-      table.append(row);
+      picker.append(select);
     }
-    table.setAttribute("aria-label", "Verification results by track");
-    panel.prepend(table);
-    summary.append(legend);
 
-    if (browsingVerify) return {focus: current, sentence: "Select a track to inspect its verdicts. Choose a crop or any frame on the timeline to view that moment."};
+    const complete = state.checked(current) === current.checks.length;
+    const outcome = h("p", "wk-joint-outcome");
+    outcome.append(h("strong", undefined, "Joint"), document.createTextNode(!complete
+      ? "Awaiting both checks on this track."
+      : eligible(current) ? "Both checks pass on this track → eligible for matching."
+      : "This track does not pass both checks."));
+    card.prepend(picker);
+    card.append(outcome);
+    panel.append(card, legend);
+
+    if (browsingVerify) return {focus: current, sentence: ""};
     const check = current.checks[currentCheck];
     const req = requirement(check);
     if (!passes(check)) return {focus: current, sentence: `${current.id}: Qwen returned ${check.predicate} for the predicate “${req}” and ${check.binding} for binding.`};
